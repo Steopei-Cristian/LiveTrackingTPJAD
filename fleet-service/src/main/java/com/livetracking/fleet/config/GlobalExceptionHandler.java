@@ -2,6 +2,7 @@ package com.livetracking.fleet.config;
 
 import com.livetracking.contracts.common.ErrorResponse;
 import com.livetracking.fleet.common.ConflictException;
+import com.livetracking.fleet.common.ForbiddenException;
 import com.livetracking.fleet.common.NotFoundException;
 import com.livetracking.fleet.common.UpstreamException;
 import org.springframework.http.HttpStatus;
@@ -14,6 +15,12 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ErrorResponse> handleForbidden(ForbiddenException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(new ErrorResponse(HttpStatus.FORBIDDEN.value(), ex.getMessage()));
+    }
 
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(NotFoundException ex) {
