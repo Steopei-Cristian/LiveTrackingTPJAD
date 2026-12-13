@@ -49,6 +49,8 @@ ownership and shared-contract coordination.
 | [A2: Vehicles and drivers](docs/superpowers/plans/2026-12-13-a2-vehicles-drivers.md) | [B2: Tracking service](docs/superpowers/plans/2026-12-13-b2-tracking-service.md) |
 | [A3: Rides](docs/superpowers/plans/2026-12-13-a3-rides.md) | [B3: Live maps and history](docs/superpowers/plans/2026-12-13-b3-live-map-history.md) |
 
+After both tracks land, follow [Plan 4: Merge, integrate, and demonstrate the full app](docs/superpowers/plans/2026-12-13-04-integration-and-demo.md).
+
 Backend, from the repository root (Java 21, Maven):
 
 ```bash
