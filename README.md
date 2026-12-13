@@ -8,10 +8,15 @@ PostgreSQL + PostGIS, all in Docker Compose.
 
 ## Run everything
 
+You need Docker and a Mapbox public token (`pk.…`, free account at mapbox.com). The token is
+used by the map and by fleet-service to fetch road routes when a ride is created.
+
 ```bash
 cp .env.example .env        # then put your Mapbox public token in MAPBOX_TOKEN
-docker compose up --build
+docker compose up --build -d --wait
 ```
+
+`--wait` returns once every service reports healthy.
 
 | What | Where |
 |---|---|
@@ -23,7 +28,61 @@ docker compose up --build
 The first start creates the JWT key pair in `secrets/` and the three databases. To start again from
 empty databases: `docker compose down -v`.
 
-Seed logins for local development are in `contracts/src/main/resources/seed/users.json`.
+### Logins
+
+The seed accounts are created on first start. Their development passwords are in
+[`contracts/src/main/resources/seed/users.json`](contracts/src/main/resources/seed/users.json).
+
+| Email | Role | Driver |
+|---|---|---|
+| `dispatcher@livetracking.test` | Dispatcher | |
+| `driver1@livetracking.test` | Driver | Andrei Pop |
+| `driver2@livetracking.test` | Driver | Maria Ionescu |
+| `driver3@livetracking.test` | Driver | Vlad Mureșan |
+
+The seed fleet has five trucks, `CJ-01-TRK` to `CJ-05-TRK`, which drive around Cluj-Napoca from the
+moment the simulator starts.
+
+## Demo
+
+These steps were checked end to end on the merged `main`.
+
+1. Log in as the dispatcher. The map shows the five trucks moving and the fleet summary.
+2. Under **Vehicles** and **Drivers**, add, edit and delete records. A new driver gets a login.
+3. Under **Rides**, create a ride: set the origin and destination by searching an address or
+   clicking the map. The road route comes from Mapbox.
+4. Assign the ride. **Suggested trucks** lists free trucks, nearest to the start first. Pick one and
+   a driver.
+5. Log in as that driver (another browser or a private window). **Current ride** shows the route;
+   press **Start ride**.
+6. The truck drives the route at 10× real speed. The dispatcher sees every truck; the driver sees
+   only their own. At the end the ride is completed and the truck stays parked there.
+7. The driver's **History** lists the ride and draws the path that was driven.
+
+Things to try:
+
+- Stop the simulator (`docker compose stop gps-simulator`): after 10 seconds the trucks turn grey
+  and are marked stale. Start it again and they move.
+- Stop tracking-service: the map shows "Reconnecting…" and returns to "Live" by itself when it is
+  back.
+- Restart the simulator during a ride: rides in progress go back to planned and their partial paths
+  are deleted. Completed rides keep their history.
+
+### Checked
+
+- Backend: `mvn verify`, 167 tests pass. Frontend: `npm test` (62 tests), `npm run build` and
+  `npm run lint` pass.
+- Missing or invalid token: JSON 401. Wrong role, or a driver reading another driver's ride: JSON
+  403. `/internal/**` is not reachable through the gateway.
+- On the live channel a driver may subscribe only to their own topic; the all-trucks topic is for
+  dispatchers.
+
+### Known limitations
+
+- `postgis/postgis:16-3.4` is built for amd64 only, so on Apple Silicon it runs emulated and the
+  first start is slow.
+- Creating a ride needs a valid Mapbox token; without one the route lookup fails.
+- Restarting the simulator drops rides in progress back to planned, by design.
 
 ## Layout
 
@@ -49,7 +108,7 @@ ownership and shared-contract coordination.
 | [A2: Vehicles and drivers](docs/superpowers/plans/2026-12-13-a2-vehicles-drivers.md) | [B2: Tracking service](docs/superpowers/plans/2026-12-13-b2-tracking-service.md) |
 | [A3: Rides](docs/superpowers/plans/2026-12-13-a3-rides.md) | [B3: Live maps and history](docs/superpowers/plans/2026-12-13-b3-live-map-history.md) |
 
-After both tracks land, build [Plan 5: Cross-track features](docs/superpowers/plans/2026-12-13-05-cross-features.md), then follow the acceptance tasks of [Plan 4: Merge, integrate, and demonstrate the full app](docs/superpowers/plans/2026-12-13-04-integration-and-demo.md).
+Both tracks are merged. [Plan 5: Cross-track features](docs/superpowers/plans/2026-12-13-05-cross-features.md) added the features that needed both, and the acceptance checks of [Plan 4: Merge, integrate, and demonstrate the full app](docs/superpowers/plans/2026-12-13-04-integration-and-demo.md) pass (see [Demo](#demo)).
 
 Backend, from the repository root (Java 21, Maven):
 
