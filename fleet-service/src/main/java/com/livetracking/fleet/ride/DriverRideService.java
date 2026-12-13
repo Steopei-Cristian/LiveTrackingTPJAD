@@ -12,6 +12,8 @@ import com.livetracking.fleet.driver.DriverRepository;
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -21,6 +23,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class DriverRideService {
+
+    private static final Logger log = LoggerFactory.getLogger(DriverRideService.class);
 
     private final DriverRepository driverRepository;
     private final RideRepository rideRepository;
@@ -102,6 +106,21 @@ public class DriverRideService {
                 ride.getDistanceM(),
                 ride.getDurationS()));
         return RideMapper.toResponse(ride);
+    }
+
+    @Transactional
+    public void complete(UUID rideId) {
+        Ride ride = rideRepository.findById(rideId).orElse(null);
+        if (ride == null) {
+            log.warn("Ignoring ride.completed for unknown ride {}", rideId);
+            return;
+        }
+        if (ride.getStatus() != RideStatus.IN_PROGRESS) {
+            log.info("Ignoring ride.completed for ride {} in status {}", rideId, ride.getStatus());
+            return;
+        }
+        ride.complete(clock.instant());
+        rideRepository.save(ride);
     }
 
     private Driver requireDriver(UUID userId) {
