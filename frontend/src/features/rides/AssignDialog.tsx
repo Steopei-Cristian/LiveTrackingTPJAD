@@ -4,16 +4,24 @@ import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
+import List from '@mui/material/List'
+import ListItemButton from '@mui/material/ListItemButton'
+import ListItemText from '@mui/material/ListItemText'
 import MenuItem from '@mui/material/MenuItem'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
+import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import type {
   AssignmentRequest,
   DriverResponse,
   RideResponse,
+  SuggestedVehicleResponse,
   VehicleResponse,
 } from '../../contracts/api'
+import { useSuggestedVehicles } from './ridesApi'
+
+const MAX_SUGGESTIONS = 3
 
 interface AssignDialogProps {
   open: boolean
@@ -51,6 +59,7 @@ function AssignForm({
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
           {error && <Alert severity="error">{error}</Alert>}
+          <SuggestedTrucks rideId={ride.id} selectedId={vehicleId} onSelect={setVehicleId} />
           <TextField
             select
             label="Truck"
@@ -93,4 +102,51 @@ function AssignForm({
       </DialogActions>
     </Dialog>
   )
+}
+
+function SuggestedTrucks({
+  rideId,
+  selectedId,
+  onSelect,
+}: {
+  rideId: string
+  selectedId: string
+  onSelect: (vehicleId: string) => void
+}) {
+  const suggestions = useSuggestedVehicles(rideId)
+
+  return (
+    <Stack spacing={1}>
+      <Typography id="suggested-trucks-title" variant="subtitle2">
+        Suggested trucks
+      </Typography>
+      {suggestions.isPending ? (
+        <Typography variant="body2" color="text.secondary">
+          Finding nearby trucks…
+        </Typography>
+      ) : suggestions.isError ? (
+        <Alert severity="info">Suggestions are unavailable. You can still pick a truck.</Alert>
+      ) : suggestions.data.length === 0 ? (
+        <Typography variant="body2" color="text.secondary">
+          No free trucks.
+        </Typography>
+      ) : (
+        <List dense disablePadding aria-labelledby="suggested-trucks-title">
+          {suggestions.data.slice(0, MAX_SUGGESTIONS).map((s) => (
+            <ListItemButton
+              key={s.vehicleId}
+              selected={s.vehicleId === selectedId}
+              onClick={() => onSelect(s.vehicleId)}
+            >
+              <ListItemText primary={s.plate} secondary={formatDistance(s)} />
+            </ListItemButton>
+          ))}
+        </List>
+      )}
+    </Stack>
+  )
+}
+
+function formatDistance({ distanceM }: SuggestedVehicleResponse): string {
+  return distanceM === null ? 'Position unknown' : `${(distanceM / 1000).toFixed(1)} km`
 }

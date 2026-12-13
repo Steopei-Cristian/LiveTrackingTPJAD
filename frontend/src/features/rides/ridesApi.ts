@@ -1,6 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, api } from '../../api/http'
-import type { AssignmentRequest, RideRequest, RideResponse, RideStatus } from '../../contracts/api'
+import type {
+  AssignmentRequest,
+  RideRequest,
+  RideResponse,
+  RideStatus,
+  SuggestedVehicleResponse,
+} from '../../contracts/api'
 
 const RIDES_KEY = ['rides'] as const
 
@@ -16,6 +22,15 @@ export function useRide(id: string | undefined) {
     queryKey: ['rides', id] as const,
     queryFn: () => api<RideResponse>(`/api/rides/${id}`),
     enabled: Boolean(id),
+  })
+}
+
+/** Free trucks for a ride, nearest to its origin first. */
+export function useSuggestedVehicles(rideId: string | null) {
+  return useQuery({
+    queryKey: ['rides', rideId, 'suggested-vehicles'] as const,
+    queryFn: () => api<SuggestedVehicleResponse[]>(`/api/rides/${rideId}/suggested-vehicles`),
+    enabled: Boolean(rideId),
   })
 }
 
