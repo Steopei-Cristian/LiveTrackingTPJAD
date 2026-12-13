@@ -46,7 +46,7 @@ All of `2026-12-13-00-foundation.md`, "Global Constraints" and "Conventions". In
   - Exceptions, each `RuntimeException` with a message constructor. `GlobalExceptionHandler` maps `NotFoundException` to 404, `ConflictException` to 409, `UpstreamException` to 502, `MethodArgumentNotValidException` and `HttpMessageNotReadableException` to 400.
   - `interface Availability { Set<UUID> busyVehicleIds(); Set<UUID> busyDriverIds(); }`. `NoRidesAvailability` returns empty sets and is annotated `@Component @ConditionalOnMissingBean(Availability.class)`.
 
-- [ ] **Step 1: Write the failing test** (`@WebMvcTest` over a test-only controller with `GET /api/vehicles/ping` and `GET /internal/ping`, using `SecurityMockMvcRequestPostProcessors.jwt()`):
+- [x] **Step 1: Write the failing test** (`@WebMvcTest` over a test-only controller with `GET /api/vehicles/ping` and `GET /internal/ping`, using `SecurityMockMvcRequestPostProcessors.jwt()`):
 
 ```java
 @Test void rejectsARequestWithoutAToken()        // GET /api/vehicles/ping -> 401, $.status = 401
@@ -57,10 +57,10 @@ All of `2026-12-13-00-foundation.md`, "Global Constraints" and "Conventions". In
 
 Add a unit test of the converter: a `Jwt` with `role = "DISPATCHER"` yields authority `ROLE_DISPATCHER` and name equal to `sub`.
 
-- [ ] **Step 2:** Run `mvn -pl fleet-service -am test -Dtest=SecurityConfigTest`. Expected: FAIL.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Run again. Expected: PASS.
-- [ ] **Step 5:** Commit: `feat(fleet): security and error handling`.
+- [x] **Step 2:** Run `mvn -pl fleet-service -am test -Dtest=SecurityConfigTest`. Expected: FAIL.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Run again. Expected: PASS.
+- [x] **Step 5:** Commit: `feat(fleet): security and error handling`.
 
 ### Task 2: Vehicles API
 
@@ -78,7 +78,7 @@ Add a unit test of the converter: a `Jwt` with `role = "DISPATCHER"` yields auth
   - `GET/POST /api/vehicles`, `GET/PUT/DELETE /api/vehicles/{id}`.
   - Messages: `A vehicle with plate CJ-01-TRK already exists.` (409), `Vehicle not found.` (404).
 
-- [ ] **Step 1: Write the failing tests.** `VehicleServiceTest` (`@SpringBootTest`, Testcontainers Postgres, `@MockitoBean RabbitTemplate`):
+- [x] **Step 1: Write the failing tests.** `VehicleServiceTest` (`@SpringBootTest`, Testcontainers Postgres, `@MockitoBean RabbitTemplate`):
 
 ```java
 @Test void createsAVehicleAndAnnouncesIt()      // saved; verify convertAndSend(EXCHANGE, "vehicle.created",
@@ -100,10 +100,10 @@ Add a unit test of the converter: a `Jwt` with `role = "DISPATCHER"` yields auth
 @Test void deleteReturns204()
 ```
 
-- [ ] **Step 2:** Run `mvn -pl fleet-service -am test -Dtest='Vehicle*Test'`. Expected: FAIL.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Run again. Expected: PASS.
-- [ ] **Step 5:** Commit: `feat(fleet): vehicles API`.
+- [x] **Step 2:** Run `mvn -pl fleet-service -am test -Dtest='Vehicle*Test'`. Expected: FAIL.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Run again. Expected: PASS.
+- [x] **Step 5:** Commit: `feat(fleet): vehicles API`.
 
 ### Task 3: Internal vehicles endpoint
 
@@ -114,11 +114,11 @@ Add a unit test of the converter: a `Jwt` with `role = "DISPATCHER"` yields auth
 **Interfaces:**
 - Produces: `GET /internal/vehicles` returning `List<InternalVehicleResponse>` for every vehicle, without a token.
 
-- [ ] **Step 1: Write the failing test:** with two vehicles saved, `GET /internal/vehicles` without a token returns 200 and a JSON array of 2 objects with exactly the fields `vehicleId`, `depotLat`, `depotLon`.
-- [ ] **Step 2:** Run `mvn -pl fleet-service -am test -Dtest=InternalVehicleControllerTest`. Expected: FAIL.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Run again. Expected: PASS.
-- [ ] **Step 5:** Commit: `feat(fleet): internal vehicles endpoint`.
+- [x] **Step 1: Write the failing test:** with two vehicles saved, `GET /internal/vehicles` without a token returns 200 and a JSON array of 2 objects with exactly the fields `vehicleId`, `depotLat`, `depotLon`.
+- [x] **Step 2:** Run `mvn -pl fleet-service -am test -Dtest=InternalVehicleControllerTest`. Expected: FAIL.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Run again. Expected: PASS.
+- [x] **Step 5:** Commit: `feat(fleet): internal vehicles endpoint`.
 
 ### Task 4: Drivers API
 
@@ -137,7 +137,7 @@ Add a unit test of the converter: a `Jwt` with `role = "DISPATCHER"` yields auth
     - `delete`: delete the driver row, then call `deleteLogin`.
   - `GET/POST /api/drivers`, `GET/PUT/DELETE /api/drivers/{id}`.
 
-- [ ] **Step 1: Write the failing tests.** `AuthClientTest` (`@RestClientTest(AuthClient.class)` with `MockRestServiceServer`):
+- [x] **Step 1: Write the failing tests.** `AuthClientTest` (`@RestClientTest(AuthClient.class)` with `MockRestServiceServer`):
 
 ```java
 @Test void createsALoginAndReturnsItsId()   // expects POST {auth-url}/internal/users with role "DRIVER"; 201 {userId}
@@ -158,10 +158,10 @@ Add a unit test of the converter: a `Jwt` with `role = "DISPATCHER"` yields auth
 
 `DriverControllerTest`: create returns 201; a 7-character password returns 400; an invalid email returns 400; a driver token returns 403.
 
-- [ ] **Step 2:** Run `mvn -pl fleet-service -am test -Dtest='AuthClientTest,Driver*Test'`. Expected: FAIL.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Run again. Expected: PASS.
-- [ ] **Step 5:** Commit: `feat(fleet): drivers API`.
+- [x] **Step 2:** Run `mvn -pl fleet-service -am test -Dtest='AuthClientTest,Driver*Test'`. Expected: FAIL.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Run again. Expected: PASS.
+- [x] **Step 5:** Commit: `feat(fleet): drivers API`.
 
 ### Task 5: Seed vehicles and drivers
 
@@ -172,11 +172,11 @@ Add a unit test of the converter: a `Jwt` with `role = "DISPATCHER"` yields auth
 **Interfaces:**
 - Produces: an `ApplicationRunner` that inserts classpath `/seed/vehicles.json` when `vehicles` is empty and `/seed/drivers.json` when `drivers` is empty, with their fixed ids, directly through the repositories: no events, no auth calls (auth seeds the matching logins itself). Enabled by `seed.enabled` (default `true`).
 
-- [ ] **Step 1: Write the failing test:** after startup there are 5 vehicles and 3 drivers; vehicle `…0101` has plate `CJ-01-TRK`; driver `…0021` has user id `…0011`; running the seeder again changes nothing.
-- [ ] **Step 2:** Run `mvn -pl fleet-service -am test -Dtest=DevFleetSeederTest`. Expected: FAIL.
-- [ ] **Step 3:** Implement. Give tests that count rows `seed.enabled=false`.
-- [ ] **Step 4:** Run `mvn -pl fleet-service -am verify`. Expected: all fleet tests PASS.
-- [ ] **Step 5:** Commit: `feat(fleet): seed vehicles and drivers`.
+- [x] **Step 1: Write the failing test:** after startup there are 5 vehicles and 3 drivers; vehicle `…0101` has plate `CJ-01-TRK`; driver `…0021` has user id `…0011`; running the seeder again changes nothing.
+- [x] **Step 2:** Run `mvn -pl fleet-service -am test -Dtest=DevFleetSeederTest`. Expected: FAIL.
+- [x] **Step 3:** Implement. Give tests that count rows `seed.enabled=false`.
+- [x] **Step 4:** Run `mvn -pl fleet-service -am verify`. Expected: all fleet tests PASS.
+- [x] **Step 5:** Commit: `feat(fleet): seed vehicles and drivers`.
 
 ### Task 6: Vehicles page
 
@@ -195,7 +195,7 @@ Add a unit test of the converter: a `Jwt` with `role = "DISPATCHER"` yields auth
   - `mockMap.tsx`: a `vi.mock('react-map-gl/mapbox', ...)` factory whose `Map` renders a `div` with `data-testid="map"` and calls `onClick({ lngLat: { lat: 46.78, lng: 23.64 } })` when clicked, and whose `Marker` renders its children. Every map test in both tracks uses it.
   - Page: heading `Vehicles`; a table with columns Plate, Model, Depot, Status (`Free` or `On a ride`); an `Add vehicle` button; per row `Edit` and `Delete`. Delete asks for confirmation. An `ApiError` from a mutation is shown in an alert inside the dialog. Empty table text: `No vehicles yet.`
 
-- [ ] **Step 1: Write the failing test** (render the page in `QueryClientProvider`, stub `fetch` per URL and method):
+- [x] **Step 1: Write the failing test** (render the page in `QueryClientProvider`, stub `fetch` per URL and method):
 
 ```tsx
 it('lists vehicles with their status')                 // row 'CJ-01-TRK', 'Volvo FH16', 'Free'
@@ -207,10 +207,10 @@ it('shows the server message when the plate is taken') // POST -> 409 -> alert t
 it('deletes a vehicle after confirmation')             // DELETE /api/vehicles/{id} called once
 ```
 
-- [ ] **Step 2:** Run `npm test` in `frontend/`. Expected: new tests FAIL.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Run `npm test && npm run build`. Expected: PASS.
-- [ ] **Step 5:** Commit: `feat(frontend): vehicles page`.
+- [x] **Step 2:** Run `npm test` in `frontend/`. Expected: new tests FAIL.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Run `npm test && npm run build`. Expected: PASS.
+- [x] **Step 5:** Commit: `feat(frontend): vehicles page`.
 
 ### Task 7: Drivers page
 
@@ -222,7 +222,7 @@ it('deletes a vehicle after confirmation')             // DELETE /api/vehicles/{
 **Interfaces:**
 - Produces: hooks `useDrivers()`, `useCreateDriver()`, `useUpdateDriver()`, `useDeleteDriver()` on query key `['drivers']`. Page: heading `Drivers`; columns Name, Phone, Licence, Status; `Add driver` opens a form with Email, Password (minimum 8 characters), Name, Phone, Licence number; `Edit` opens the same form without Email and Password. Empty text: `No drivers yet.`
 
-- [ ] **Step 1: Write the failing test:**
+- [x] **Step 1: Write the failing test:**
 
 ```tsx
 it('lists drivers')
@@ -232,10 +232,10 @@ it('edits a driver without asking for a password') // PUT body has only name, ph
 it('shows the server message when the email is taken')
 ```
 
-- [ ] **Step 2:** Run `npm test`. Expected: new tests FAIL.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Run `npm test && npm run build`. Expected: PASS.
-- [ ] **Step 5:** Commit: `feat(frontend): drivers page`.
+- [x] **Step 2:** Run `npm test`. Expected: new tests FAIL.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Run `npm test && npm run build`. Expected: PASS.
+- [x] **Step 5:** Commit: `feat(frontend): drivers page`.
 
 ### Task 8: Check on the running stack
 
