@@ -134,7 +134,9 @@ Using the seeded dispatcher credentials in
 
 ## Is another feature plan needed?
 
-No additional feature plan is currently indicated by the spec: plans A1–A3 and
-B1–B3 cover the specified product features. This Plan 4 is the remaining
-integration/acceptance plan. Add a new feature plan only if this integration
-work uncovers a requirement not already covered by the approved spec.
+Yes. Validating this plan against the six PRs showed that three spec features
+belonged to the joint final plan of the agreed split and were built by no PR:
+the fleet summary endpoint (the dispatcher map depends on it), truck suggestion,
+and resetting rides when the simulator restarts. They are covered by
+[Plan 5: Cross-track features](2026-12-13-05-cross-features.md). Run Tasks 4
+and 5 of this plan after Plan 5 is merged.

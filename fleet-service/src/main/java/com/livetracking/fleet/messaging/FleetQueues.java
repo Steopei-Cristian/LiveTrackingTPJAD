@@ -22,4 +22,14 @@ public class FleetQueues {
     public Binding rideCompletedBinding(Queue rideCompletedQueue, TopicExchange eventsExchange) {
         return BindingBuilder.bind(rideCompletedQueue).to(eventsExchange).with(Events.RIDE_COMPLETED);
     }
+
+    @Bean
+    public Queue simulatorStartedQueue() {
+        return QueueBuilder.durable(Queues.FLEET_SIMULATOR_STARTED).build();
+    }
+
+    @Bean
+    public Binding simulatorStartedBinding(Queue simulatorStartedQueue, TopicExchange eventsExchange) {
+        return BindingBuilder.bind(simulatorStartedQueue).to(eventsExchange).with(Events.SIMULATOR_STARTED);
+    }
 }
