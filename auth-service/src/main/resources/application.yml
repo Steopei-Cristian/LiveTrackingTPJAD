@@ -18,6 +18,9 @@ jwt:
   public-key-location: ${JWT_PUBLIC_KEY:file:../secrets/jwt-public.pem}
   ttl: 8h
 
+seed:
+  enabled: ${SEED_ENABLED:true}
+
 management:
   endpoints:
     web:
