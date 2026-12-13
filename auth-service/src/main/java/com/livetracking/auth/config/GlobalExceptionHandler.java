@@ -1,6 +1,7 @@
 package com.livetracking.auth.config;
 
 import com.livetracking.auth.login.InvalidCredentialsException;
+import com.livetracking.auth.user.EmailTakenException;
 import com.livetracking.contracts.api.auth.LoginRequest;
 import com.livetracking.contracts.common.ErrorResponse;
 import com.livetracking.contracts.internal.CreateUserRequest;
@@ -44,6 +45,12 @@ public class GlobalExceptionHandler extends RequestBodyAdviceAdapter {
     public ResponseEntity<ErrorResponse> handleInvalidCredentials(InvalidCredentialsException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(new ErrorResponse(HttpStatus.UNAUTHORIZED.value(), ex.getMessage()));
+    }
+
+    @ExceptionHandler(EmailTakenException.class)
+    public ResponseEntity<ErrorResponse> handleEmailTaken(EmailTakenException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(HttpStatus.CONFLICT.value(), ex.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
