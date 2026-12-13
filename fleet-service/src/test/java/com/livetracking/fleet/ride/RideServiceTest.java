@@ -14,8 +14,10 @@ import com.livetracking.contracts.common.Place;
 import com.livetracking.contracts.common.RideStatus;
 import com.livetracking.fleet.common.ConflictException;
 import com.livetracking.fleet.common.UpstreamException;
+import com.livetracking.fleet.driver.DriverService;
 import com.livetracking.fleet.route.Route;
 import com.livetracking.fleet.route.RouteClient;
+import com.livetracking.fleet.vehicle.VehicleService;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -37,6 +39,12 @@ class RideServiceTest {
     @Mock
     private RouteClient routeClient;
 
+    @Mock
+    private VehicleService vehicleService;
+
+    @Mock
+    private DriverService driverService;
+
     private Clock clock;
     private RideService rideService;
 
@@ -48,7 +56,7 @@ class RideServiceTest {
     @BeforeEach
     void setUp() {
         clock = Clock.fixed(Instant.parse("2026-12-13T10:00:00Z"), ZoneOffset.UTC);
-        rideService = new RideService(rideRepository, routeClient, clock);
+        rideService = new RideService(rideRepository, routeClient, vehicleService, driverService, clock);
     }
 
     @Test

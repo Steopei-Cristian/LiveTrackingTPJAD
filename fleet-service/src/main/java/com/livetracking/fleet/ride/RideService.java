@@ -1,12 +1,15 @@
 package com.livetracking.fleet.ride;
 
+import com.livetracking.contracts.api.fleet.AssignmentRequest;
 import com.livetracking.contracts.api.fleet.RideRequest;
 import com.livetracking.contracts.api.fleet.RideResponse;
 import com.livetracking.contracts.common.RideStatus;
 import com.livetracking.fleet.common.ConflictException;
 import com.livetracking.fleet.common.NotFoundException;
+import com.livetracking.fleet.driver.DriverService;
 import com.livetracking.fleet.route.Route;
 import com.livetracking.fleet.route.RouteClient;
+import com.livetracking.fleet.vehicle.VehicleService;
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
@@ -20,11 +23,20 @@ public class RideService {
 
     private final RideRepository rideRepository;
     private final RouteClient routeClient;
+    private final VehicleService vehicleService;
+    private final DriverService driverService;
     private final Clock clock;
 
-    public RideService(RideRepository rideRepository, RouteClient routeClient, Clock clock) {
+    public RideService(
+            RideRepository rideRepository,
+            RouteClient routeClient,
+            VehicleService vehicleService,
+            DriverService driverService,
+            Clock clock) {
         this.rideRepository = rideRepository;
         this.routeClient = routeClient;
+        this.vehicleService = vehicleService;
+        this.driverService = driverService;
         this.clock = clock;
     }
 
@@ -71,6 +83,19 @@ public class RideService {
             ride.updateRoute(route.points(), route.distanceM(), route.durationS());
         }
         ride.updatePlaces(request.origin(), request.destination());
+        rideRepository.save(ride);
+        return RideMapper.toResponse(ride);
+    }
+
+    @Transactional
+    public RideResponse assign(UUID rideId, AssignmentRequest request) {
+        Ride ride = require(rideId);
+        if (!ride.isPlanned()) {
+            throw new ConflictException(ONLY_PLANNED_CAN_CHANGE);
+        }
+        vehicleService.require(request.vehicleId());
+        driverService.require(request.driverId());
+        ride.assign(request.vehicleId(), request.driverId());
         rideRepository.save(ride);
         return RideMapper.toResponse(ride);
     }

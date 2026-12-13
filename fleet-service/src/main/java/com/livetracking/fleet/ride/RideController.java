@@ -1,5 +1,6 @@
 package com.livetracking.fleet.ride;
 
+import com.livetracking.contracts.api.fleet.AssignmentRequest;
 import com.livetracking.contracts.api.fleet.RideRequest;
 import com.livetracking.contracts.api.fleet.RideResponse;
 import com.livetracking.contracts.common.RideStatus;
@@ -47,6 +48,11 @@ public class RideController {
     @PutMapping("/{id}")
     public RideResponse update(@PathVariable UUID id, @Valid @RequestBody RideRequest request) {
         return rideService.update(id, request);
+    }
+
+    @PutMapping("/{id}/assignment")
+    public RideResponse assign(@PathVariable UUID id, @Valid @RequestBody AssignmentRequest request) {
+        return rideService.assign(id, request);
     }
 
     @DeleteMapping("/{id}")
