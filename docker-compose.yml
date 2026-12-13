@@ -1,0 +1,205 @@
+# Starts the whole system:  docker compose up --build
+# Published ports: frontend 3000, gateway 8080, RabbitMQ console 15672, Postgres 5432.
+name: live-tracking
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    # The PostGIS image is published for amd64 only; Apple Silicon runs it emulated.
+    platform: linux/amd64
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:-auth}
+      FLEET_DB_PASSWORD: ${FLEET_DB_PASSWORD:-fleet}
+      TRACKING_DB_PASSWORD: ${TRACKING_DB_PASSWORD:-tracking}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init-databases.sh:/docker-entrypoint-initdb.d/20-init-databases.sh:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      # Over TCP on purpose: during first-run initialisation Postgres answers on its socket only,
+      # so this turns healthy only after init-databases.sh has finished.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d tracking_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-trucks}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-trucks}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Runs once and exits: writes the JWT key pair to ./secrets if it is not there yet.
+  keygen:
+    image: alpine:3.22
+    volumes:
+      - ./secrets:/secrets
+      - ./docker/keygen.sh:/keygen.sh:ro
+    command: ["/bin/sh", "/keygen.sh"]
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: docker/service.Dockerfile
+      args:
+        SERVICE: auth-service
+    environment:
+      DB_HOST: postgres
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:-auth}
+      JWT_PRIVATE_KEY: file:/run/secrets/jwt-private.pem
+      JWT_PUBLIC_KEY: file:/run/secrets/jwt-public.pem
+    volumes:
+      - ./secrets:/run/secrets:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keygen:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8081/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+
+  fleet-service:
+    build:
+      context: .
+      dockerfile: docker/service.Dockerfile
+      args:
+        SERVICE: fleet-service
+    environment:
+      DB_HOST: postgres
+      FLEET_DB_PASSWORD: ${FLEET_DB_PASSWORD:-fleet}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-trucks}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-trucks}
+      JWT_PUBLIC_KEY: file:/run/secrets/jwt-public.pem
+      AUTH_SERVICE_URL: http://auth-service:8081
+      TRACKING_SERVICE_URL: http://tracking-service:8083
+      MAPBOX_TOKEN: ${MAPBOX_TOKEN:-}
+    volumes:
+      - ./secrets:/run/secrets:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      keygen:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8082/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+
+  tracking-service:
+    build:
+      context: .
+      dockerfile: docker/service.Dockerfile
+      args:
+        SERVICE: tracking-service
+    environment:
+      DB_HOST: postgres
+      TRACKING_DB_PASSWORD: ${TRACKING_DB_PASSWORD:-tracking}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-trucks}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-trucks}
+      JWT_PUBLIC_KEY: file:/run/secrets/jwt-public.pem
+    volumes:
+      - ./secrets:/run/secrets:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      keygen:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8083/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+
+  gps-simulator:
+    build:
+      context: .
+      dockerfile: docker/service.Dockerfile
+      args:
+        SERVICE: gps-simulator
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-trucks}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-trucks}
+      FLEET_SERVICE_URL: http://fleet-service:8082
+      SIMULATOR_VEHICLE_SOURCE: ${SIMULATOR_VEHICLE_SOURCE:-seed}
+      SIMULATOR_SPEED_FACTOR: ${SIMULATOR_SPEED_FACTOR:-10}
+    depends_on:
+      # Both must have declared their queues before the simulator announces itself.
+      fleet-service:
+        condition: service_healthy
+      tracking-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8084/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+
+  gateway:
+    build:
+      context: .
+      dockerfile: docker/service.Dockerfile
+      args:
+        SERVICE: gateway
+    environment:
+      AUTH_SERVICE_URL: http://auth-service:8081
+      FLEET_SERVICE_URL: http://fleet-service:8082
+      TRACKING_SERVICE_URL: http://tracking-service:8083
+      JWT_PUBLIC_KEY: file:/run/secrets/jwt-public.pem
+    volumes:
+      - ./secrets:/run/secrets:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      fleet-service:
+        condition: service_healthy
+      tracking-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8080
+        VITE_WS_URL: ws://localhost:8080/ws
+        VITE_MAPBOX_TOKEN: ${MAPBOX_TOKEN:-}
+    ports:
+      - "3000:80"
+    depends_on:
+      gateway:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

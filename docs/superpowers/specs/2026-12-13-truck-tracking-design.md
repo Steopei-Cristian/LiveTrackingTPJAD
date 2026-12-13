@@ -17,7 +17,7 @@ on the map until the ride completes.
 
 | Concern | Choice |
 |---|---|
-| Backend | Java 21, Spring Boot, Spring Web (REST) |
+| Backend | Java 21, Spring Boot 3.5, Spring Web (REST) |
 | Gateway | Spring Cloud Gateway |
 | Real time | Spring WebSocket with STOMP |
 | Messaging | RabbitMQ |
@@ -75,7 +75,13 @@ No service reads or writes another service's database. References across
 databases are plain id values, not foreign keys.
 
 Services find each other through Docker Compose DNS names
-(`http://fleet-service:8080`). There is no service registry.
+(`http://fleet-service:8082`). There is no service registry. Each service keeps
+its own port inside and outside Docker: gateway 8080, auth 8081, fleet 8082,
+tracking 8083, simulator 8084.
+
+The event payloads, API bodies and seed data are Java records in a shared
+`contracts` Maven module that every service depends on. The frontend mirrors
+them in `frontend/src/contracts/`.
 
 ### 4.2 Communication
 
@@ -115,8 +121,8 @@ Services find each other through Docker Compose DNS names
 `licence_no`.
 
 `rides`: `id`, `origin_lat`, `origin_lon`, `origin_label`, `destination_lat`,
-`destination_lon`, `destination_label`, `route` (GeoJSON LineString from Mapbox
-Directions), `distance_m`, `duration_s`, `status`, `vehicle_id` (nullable),
+`destination_lon`, `destination_label`, `route` (the points of the Mapbox
+Directions route, as a JSON array of lat/lon pairs), `distance_m`, `duration_s`, `status`, `vehicle_id` (nullable),
 `driver_id` (nullable), `created_at`, `started_at`, `completed_at`.
 
 `status` is one of `PLANNED`, `IN_PROGRESS`, `COMPLETED`.
@@ -156,7 +162,7 @@ its own queue per event type.
 | `ride.started` | fleet | simulator, tracking | ride id, vehicle id, driver user id, route geometry, duration |
 | `gps.position` | simulator | tracking | vehicle id, lat, lon, heading, speed, timestamp; ride id and driver user id when on a ride |
 | `ride.completed` | simulator | fleet, tracking | ride id |
-| `simulator.started` | simulator | fleet, tracking | none |
+| `simulator.started` | simulator | fleet, tracking | start time |
 
 - The driver id in events is the auth user id, so `tracking-service` can match
   it to the JWT `sub` without a lookup.
@@ -173,7 +179,7 @@ its own queue per event type.
 
 | Endpoint | Role | Behaviour |
 |---|---|---|
-| `POST /api/auth/login` | anyone | Email and password in; JWT out. |
+| `POST /api/auth/login` | anyone | Email and password in; JWT, user id and role out. |
 | `GET/POST /api/vehicles`, `GET/PUT/DELETE /api/vehicles/{id}` | dispatcher | Vehicle CRUD. |
 | `GET/POST /api/drivers`, `GET/PUT/DELETE /api/drivers/{id}` | dispatcher | Driver CRUD. Create takes email and initial password as well. |
 | `GET/POST /api/rides`, `GET/PUT/DELETE /api/rides/{id}` | dispatcher | Ride CRUD. List accepts a `status` filter. |
@@ -183,7 +189,7 @@ its own queue per event type.
 | `GET /api/rides/current` | driver | Own `IN_PROGRESS` ride; if none, own earliest `PLANNED` ride; 404 if none. |
 | `POST /api/rides/{id}/start` | driver | `PLANNED` → `IN_PROGRESS`. |
 | `GET /api/rides/history` | driver | Own `COMPLETED` rides, newest first. |
-| `GET /api/tracking/rides/{id}/track` | both | Driven path of a ride as GeoJSON. A driver may read only rides where `tracked_rides.driver_id` is their user id. |
+| `GET /api/tracking/rides/{id}/track` | both | Driven path of a ride as a list of points, oldest first. A driver may read only rides where `tracked_rides.driver_id` is their user id. |
 | `/ws` | both | STOMP over WebSocket. |
 
 ### 7.2 Internal, not routed by the gateway
@@ -330,26 +336,33 @@ A route of the other role redirects to the user's home route.
 ## 10. Deployment
 
 - One `docker-compose.yml` starts all eight containers.
-- Each service has its own Dockerfile and is its own Maven project. The
-  frontend image builds with Vite and serves through nginx.
+- A root Maven parent builds the `contracts` module and one module per service.
+  All service images come from one parameterised Dockerfile,
+  `docker/service.Dockerfile`. The frontend image builds with Vite and serves
+  through nginx.
+- A one-shot `keygen` container creates the JWT key pair in `secrets/` on first
+  start. The folder is mounted read-only into the services and is not committed.
 - Health checks and `depends_on` conditions order startup: Postgres and
   RabbitMQ first, then services, then the gateway.
 - A Postgres init script creates the three databases and users. Each service
   manages its own schema with Flyway migrations.
-- `.env` (from `.env.example`) holds the Mapbox token, database passwords and
-  JWT key paths. The Mapbox token is used by the frontend for the map and
+- `.env` (from `.env.example`) holds the Mapbox token and the database and
+  RabbitMQ passwords; all but the token have development defaults. The Mapbox token is used by the frontend for the map and
   geocoding and by `fleet-service` for Directions.
 - Seed data: 1 dispatcher, 3 drivers, 5 trucks with depots in one city.
 
 Repository layout:
 
 ```
+pom.xml
+contracts/
 gateway/
 auth-service/
 fleet-service/
 tracking-service/
 gps-simulator/
 frontend/
+docker/
 docker-compose.yml
 .env.example
 docs/

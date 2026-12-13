@@ -1,0 +1,25 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: auth-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/auth_db
+    username: ${AUTH_DB_USER:auth}
+    password: ${AUTH_DB_PASSWORD:auth}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+jwt:
+  private-key-location: ${JWT_PRIVATE_KEY:file:../secrets/jwt-private.pem}
+  public-key-location: ${JWT_PUBLIC_KEY:file:../secrets/jwt-public.pem}
+  ttl: 8h
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

@@ -1,0 +1,35 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: fleet-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/fleet_db
+    username: ${FLEET_DB_USER:fleet}
+    password: ${FLEET_DB_PASSWORD:fleet}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: 5672
+    username: ${RABBITMQ_USER:trucks}
+    password: ${RABBITMQ_PASSWORD:trucks}
+
+jwt:
+  public-key-location: ${JWT_PUBLIC_KEY:file:../secrets/jwt-public.pem}
+
+services:
+  auth-url: ${AUTH_SERVICE_URL:http://localhost:8081}
+  tracking-url: ${TRACKING_SERVICE_URL:http://localhost:8083}
+
+mapbox:
+  token: ${MAPBOX_TOKEN:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

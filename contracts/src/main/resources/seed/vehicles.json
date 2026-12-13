@@ -1,0 +1,7 @@
+[
+  { "id": "00000000-0000-0000-0000-000000000101", "plate": "CJ-01-TRK", "model": "Volvo FH16", "depotLat": 46.7712, "depotLon": 23.6236 },
+  { "id": "00000000-0000-0000-0000-000000000102", "plate": "CJ-02-TRK", "model": "Scania R450", "depotLat": 46.7834, "depotLon": 23.6417 },
+  { "id": "00000000-0000-0000-0000-000000000103", "plate": "CJ-03-TRK", "model": "MAN TGX", "depotLat": 46.7520, "depotLon": 23.5770 },
+  { "id": "00000000-0000-0000-0000-000000000104", "plate": "CJ-04-TRK", "model": "DAF XF", "depotLat": 46.7860, "depotLon": 23.6860 },
+  { "id": "00000000-0000-0000-0000-000000000105", "plate": "CJ-05-TRK", "model": "Mercedes Actros", "depotLat": 46.7480, "depotLon": 23.6020 }
+]

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Truck tracking architecture</title>
+<meta name="claude:search" content="One-page architecture overview for a live truck tracking app built from Java Spring Boot microservices, a React and Mapbox frontend, RabbitMQ and PostgreSQL with PostGIS. Three tabs: an overview with features per role, a service diagram, message events, ride lifecycle and decisions, a data and API tab with database tables, endpoints and rules, and a frontend and testing tab with screens, failure handling and tests. Minimal layout with short bullet lists.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one narrow column of short sections; the diagram is the only wide element. */
+:root {
+  --bg: #f3f5f6;
+  --surface: #ffffff;
+  --ink: #16212b;
+  --muted: #5a6975;
+  --line: #d3dae0;
+  --accent: #b8500a;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11181e;
+    --surface: #18222a;
+    --ink: #e4eaee;
+    --muted: #93a2ad;
+    --line: #2c3a45;
+    --accent: #f0934a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11181e;
+  --surface: #18222a;
+  --ink: #e4eaee;
+  --muted: #93a2ad;
+  --line: #2c3a45;
+  --accent: #f0934a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.5;
+}
+main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 40px 20px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+h1 { font-size: 40px; font-weight: 600; line-height: 1.05; letter-spacing: 0.01em; }
+h2 {
+  font-size: 15px; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--muted);
+  padding-bottom: 8px; border-bottom: 1px solid var(--line); margin-bottom: 16px;
+}
+h3 { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+p { margin: 0; }
+.lede { color: var(--muted); margin-top: 8px; max-width: 62ch; }
+ul, ol { margin: 0; padding-left: 18px; }
+li { margin: 2px 0; }
+li::marker { color: var(--muted); }
+code { font-family: var(--mono); font-size: 0.88em; }
+.grid { display: grid; gap: 14px; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.g3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 16px 18px;
+  min-width: 0;
+}
+.card .sub { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+
+figure { margin: 0; }
+.scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+.scroll svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { color: var(--muted); font-size: 13px; margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.key { display: inline-flex; align-items: center; gap: 8px; }
+.key i { display: inline-block; width: 28px; border-top: 2px solid var(--ink); }
+.key i.ev { border-top: 2px dashed var(--accent); }
+
+.box { fill: var(--bg); stroke: var(--ink); stroke-width: 1.4; }
+.box.mq { stroke: var(--accent); }
+.t { fill: var(--ink); font-family: var(--body); font-size: 14px; font-weight: 600; text-anchor: middle; }
+.s { fill: var(--muted); font-family: var(--mono); font-size: 12px; text-anchor: middle; }
+.l { fill: var(--muted); font-family: var(--mono); font-size: 12px; }
+.l.ev { fill: var(--accent); }
+.e { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.e.ev { stroke: var(--accent); stroke-dasharray: 6 4; }
+.mk { fill: var(--ink); }
+.mk-ev { fill: var(--accent); }
+
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 560px; }
+th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+td:first-child code { color: var(--accent); white-space: nowrap; }
+
+.states { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; font-family: var(--mono); font-size: 13px; }
+.pill { border: 1.4px solid var(--ink); border-radius: 999px; padding: 4px 14px; background: var(--surface); }
+.pill.on { border-color: var(--accent); color: var(--accent); }
+.arrow { color: var(--muted); }
+.steps { columns: 2 320px; column-gap: 32px; }
+.steps li { break-inside: avoid; margin-bottom: 6px; }
+.out li { color: var(--muted); }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-top: 20px; }
+.tabs a {
+  font-family: var(--display); font-size: 18px; font-weight: 600; letter-spacing: 0.04em;
+  color: var(--muted); text-decoration: none; padding: 8px 14px;
+  border-bottom: 3px solid transparent; margin-bottom: -1px;
+}
+.tabs a:hover { color: var(--ink); }
+.tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tabs a.on { color: var(--ink); border-bottom-color: var(--accent); }
+.view { display: flex; flex-direction: column; gap: 40px; }
+.view[hidden] { display: none; }
+.tname { font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--accent); margin-top: 10px; }
+.fields { font-family: var(--mono); font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+.who { font-size: 12px; white-space: nowrap; color: var(--muted); }
+td code { white-space: nowrap; }
+pre {
+  margin: 10px 0 0; padding: 12px 14px; overflow-x: auto;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+  font-family: var(--mono); font-size: 12.5px; line-height: 1.6;
+}
+.note { color: var(--muted); font-size: 13px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Truck tracking architecture</h1>
+  <p class="lede">Live map of simulated trucks. Java 21 + Spring Boot microservices, React + TypeScript + Mapbox, RabbitMQ, PostgreSQL + PostGIS, all in Docker Compose.</p>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#overview" class="on">Overview</a>
+    <a href="#data-api">Data and API</a>
+    <a href="#frontend-testing">Frontend and testing</a>
+  </nav>
+</header>
+
+<div class="view" id="overview">
+<section>
+  <h2>Features by role</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Dispatcher</h3>
+      <ul>
+        <li>Vehicles, drivers, rides: CRUD</li>
+        <li>Assign truck + driver to a ride</li>
+        <li>Suggested truck: nearest free one to the origin</li>
+        <li>Fleet summary</li>
+        <li>Live map of all trucks</li>
+        <li>Camera lock on a selected truck</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Driver</h3>
+      <ul>
+        <li>View current ride, press Start</li>
+        <li>Own ride history</li>
+        <li>Live map of own truck only</li>
+      </ul>
+    </div>
+  </div>
+  <p class="lede">Both roles log in; a JWT carries the role.</p>
+</section>
+
+<section>
+  <h2>Services</h2>
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 1050 420" role="img" aria-label="The frontend talks only to the gateway. The gateway routes to the auth, fleet/ride and tracking services over HTTP and WebSocket. The fleet/ride service, the GPS simulator and the tracking service exchange events through RabbitMQ.">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0 0L10 5L0 10z"/></marker>
+          <marker id="ahe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-ev" d="M0 0L10 5L0 10z"/></marker>
+        </defs>
+
+        <!-- HTTP / WS edges -->
+        <path class="e" d="M140 220H215" marker-end="url(#ah)"/>
+        <text class="l" x="177" y="211" text-anchor="middle">REST · WS</text>
+
+        <path class="e" d="M335 205H370V70H450" marker-end="url(#ah)"/>
+        <text class="l" x="410" y="61" text-anchor="middle">login</text>
+        <path class="e" d="M335 220H450" marker-end="url(#ah)"/>
+        <text class="l" x="410" y="211" text-anchor="middle">REST</text>
+        <path class="e" d="M335 235H370V370H450" marker-end="url(#ah)"/>
+        <text class="l" x="410" y="361" text-anchor="middle">REST · WS</text>
+
+        <path class="e" d="M535 190V100" marker-end="url(#ah)"/>
+        <text class="l" x="526" y="150" text-anchor="end">create login</text>
+        <path class="e" d="M535 250V340" marker-end="url(#ah)"/>
+        <text class="l" x="526" y="300" text-anchor="end">nearest trucks</text>
+
+        <path class="e" d="M970 190V130H580V190" marker-end="url(#ah)"/>
+        <text class="l" x="775" y="121" text-anchor="middle">vehicle list at startup</text>
+
+        <!-- RabbitMQ edges -->
+        <path class="e ev" d="M620 220H700" marker-start="url(#ahe)" marker-end="url(#ahe)"/>
+        <text class="l ev" x="660" y="211" text-anchor="middle">ride · vehicle</text>
+        <path class="e ev" d="M830 220H900" marker-start="url(#ahe)" marker-end="url(#ahe)"/>
+        <text class="l ev" x="865" y="211" text-anchor="middle">gps · ride</text>
+        <path class="e ev" d="M765 250V370H620" marker-end="url(#ahe)"/>
+        <text class="l ev" x="692" y="361" text-anchor="middle">gps.position</text>
+
+        <!-- nodes -->
+        <rect class="box" x="10" y="190" width="130" height="60" rx="4"/>
+        <text class="t" x="75" y="216">Frontend</text>
+        <text class="s" x="75" y="235">React · Mapbox</text>
+
+        <rect class="box" x="215" y="190" width="120" height="60" rx="4"/>
+        <text class="t" x="275" y="216">Gateway</text>
+        <text class="s" x="275" y="235">routes · JWT</text>
+
+        <rect class="box" x="450" y="40" width="170" height="60" rx="4"/>
+        <text class="t" x="535" y="66">Auth service</text>
+        <text class="s" x="535" y="85">auth_db</text>
+
+        <rect class="box" x="450" y="190" width="170" height="60" rx="4"/>
+        <text class="t" x="535" y="216">Fleet/ride service</text>
+        <text class="s" x="535" y="235">fleet_db</text>
+
+        <rect class="box" x="450" y="340" width="170" height="60" rx="4"/>
+        <text class="t" x="535" y="366">Tracking service</text>
+        <text class="s" x="535" y="385">tracking_db · PostGIS</text>
+
+        <rect class="box mq" x="700" y="190" width="130" height="60" rx="4"/>
+        <text class="t" x="765" y="216">RabbitMQ</text>
+        <text class="s" x="765" y="235">topic exchange</text>
+
+        <rect class="box" x="900" y="190" width="140" height="60" rx="4"/>
+        <text class="t" x="970" y="216">GPS simulator</text>
+        <text class="s" x="970" y="235">in memory</text>
+      </svg>
+    </div>
+    <figcaption>
+      <span class="key"><i></i>HTTP or WebSocket</span>
+      <span class="key"><i class="ev"></i>RabbitMQ events</span>
+      <span>One Postgres container, three databases, separate credentials.</span>
+    </figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>What each container owns</h2>
+  <div class="grid g3">
+    <div class="card">
+      <h3>Gateway</h3>
+      <div class="sub">Spring Cloud Gateway</div>
+      <ul><li>Routes <code>/api/**</code> and <code>/ws</code></li><li>CORS, JWT check</li><li>Only public backend port</li></ul>
+    </div>
+    <div class="card">
+      <h3>Auth service</h3>
+      <div class="sub">auth_db</div>
+      <ul><li>Login, RSA-signed JWT</li><li>Users and roles</li><li>Creates driver accounts</li></ul>
+    </div>
+    <div class="card">
+      <h3>Fleet/ride service</h3>
+      <div class="sub">fleet_db</div>
+      <ul><li>Vehicles, drivers, rides</li><li>Assignment, summary, suggestion</li><li>Route from Mapbox Directions</li></ul>
+    </div>
+    <div class="card">
+      <h3>GPS simulator</h3>
+      <div class="sub">no database</div>
+      <ul><li>One position per truck per second</li><li>Idle trucks report their parked spot</li><li>Drives the route once a ride starts</li></ul>
+    </div>
+    <div class="card">
+      <h3>Tracking service</h3>
+      <div class="sub">tracking_db · PostGIS</div>
+      <ul><li>Latest position per truck</li><li>Point history per ride</li><li>WebSocket push, nearest-truck query</li></ul>
+    </div>
+    <div class="card">
+      <h3>Frontend</h3>
+      <div class="sub">nginx</div>
+      <ul><li>React + TypeScript</li><li>Mapbox map</li><li>STOMP over WebSocket</li></ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Events on RabbitMQ</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Event</th><th>From → to</th><th>Carries</th></tr></thead>
+      <tbody>
+        <tr><td><code>vehicle.created</code> / <code>.deleted</code></td><td>Fleet → simulator</td><td>Vehicle id, depot location</td></tr>
+        <tr><td><code>ride.started</code></td><td>Fleet → simulator, tracking</td><td>Ride, vehicle, driver ids; route geometry</td></tr>
+        <tr><td><code>gps.position</code></td><td>Simulator → tracking</td><td>Vehicle id, lat/lon, heading, speed, time; ride + driver ids when on a ride</td></tr>
+        <tr><td><code>ride.completed</code></td><td>Simulator → fleet, tracking</td><td>Ride id</td></tr>
+        <tr><td><code>simulator.started</code></td><td>Simulator → fleet, tracking</td><td>Nothing; in-progress rides reset to planned</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Ride lifecycle</h2>
+  <div class="states">
+    <span class="pill">planned</span><span class="arrow">→ driver presses Start →</span>
+    <span class="pill on">in progress</span><span class="arrow">→ truck arrives →</span>
+    <span class="pill">completed</span>
+  </div>
+  <ol class="steps">
+    <li>Dispatcher creates a ride; the route is fetched and stored.</li>
+    <li>Dispatcher assigns a truck and driver.</li>
+    <li>Driver presses Start; <code>ride.started</code> is published.</li>
+    <li>Simulator drives the truck along the route.</li>
+    <li>Tracking stores each point and pushes it to the map.</li>
+    <li>At the destination, <code>ride.completed</code> frees truck and driver.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Decisions</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Chosen</h3>
+      <ul>
+        <li>Database per service, no shared tables</li>
+        <li>RabbitMQ, not Kafka</li>
+        <li>Docker Compose DNS, no service discovery</li>
+        <li>Services verify the JWT with auth's public key</li>
+        <li>WebSocket: JWT in the STOMP CONNECT frame</li>
+        <li>Topics: <code>/topic/positions</code> for dispatchers, <code>/topic/drivers/{id}</code> per driver</li>
+        <li>Internal endpoints under <code>/internal/**</code>, not routed by the gateway</li>
+      </ul>
+    </div>
+    <div class="card out">
+      <h3>Left out or accepted</h3>
+      <ul>
+        <li>Live redirect of a truck</li>
+        <li>Accept or cancel a ride</li>
+        <li>Simulator restart drops in-progress rides</li>
+        <li>A truck jumps to the origin when its ride starts</li>
+        <li>Tracking service both stores and pushes positions</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="view" id="data-api">
+
+<section>
+  <h2>Databases</h2>
+  <div class="grid g3">
+    <div class="card">
+      <h3>auth_db</h3>
+      <div class="tname">users</div>
+      <p class="fields">id · email (unique) · password_hash · role · created_at</p>
+    </div>
+    <div class="card">
+      <h3>fleet_db</h3>
+      <div class="tname">vehicles</div>
+      <p class="fields">id · plate (unique) · model · depot_lat · depot_lon</p>
+      <div class="tname">drivers</div>
+      <p class="fields">id · user_id · name · phone · licence_no</p>
+      <div class="tname">rides</div>
+      <p class="fields">id · origin · destination · route · distance_m · duration_s · status · vehicle_id · driver_id · started_at · completed_at</p>
+    </div>
+    <div class="card">
+      <h3>tracking_db</h3>
+      <div class="tname">vehicle_positions</div>
+      <p class="fields">vehicle_id · location · heading · speed_kmh · ride_id · driver_id · recorded_at</p>
+      <div class="tname">ride_points</div>
+      <p class="fields">id · ride_id · vehicle_id · location · heading · speed_kmh · recorded_at</p>
+      <div class="tname">tracked_rides</div>
+      <p class="fields">ride_id · vehicle_id · driver_id · started_at · completed_at</p>
+    </div>
+  </div>
+  <ul class="note">
+    <li>Ids that point into another database are plain values, not foreign keys.</li>
+    <li><code>vehicle_positions</code> holds one row per truck, overwritten every tick. <code>ride_points</code> grows only while a truck is on a ride.</li>
+    <li><code>location</code> is a PostGIS point; <code>route</code> is GeoJSON from Mapbox; origin and destination are lat, lon and a label.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Public API, through the gateway</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Endpoint</th><th>Who</th><th>Does</th></tr></thead>
+      <tbody>
+        <tr><td><code>POST /api/auth/login</code></td><td class="who">Anyone</td><td>Email + password in, JWT out</td></tr>
+        <tr><td><code>/api/vehicles</code>, <code>/api/drivers</code></td><td class="who">Dispatcher</td><td>List, create, read, update, delete</td></tr>
+        <tr><td><code>/api/rides</code></td><td class="who">Dispatcher</td><td>List, create, read, update, delete</td></tr>
+        <tr><td><code>PUT /api/rides/{id}/assignment</code></td><td class="who">Dispatcher</td><td>Set truck and driver</td></tr>
+        <tr><td><code>GET /api/rides/{id}/suggested-vehicles</code></td><td class="who">Dispatcher</td><td>Free trucks, nearest to the origin first</td></tr>
+        <tr><td><code>GET /api/fleet/summary</code></td><td class="who">Dispatcher</td><td>Trucks and drivers free or busy, rides per status</td></tr>
+        <tr><td><code>GET /api/rides/current</code></td><td class="who">Driver</td><td>Own ride in progress, else next planned one</td></tr>
+        <tr><td><code>POST /api/rides/{id}/start</code></td><td class="who">Driver</td><td>Planned → in progress</td></tr>
+        <tr><td><code>GET /api/rides/history</code></td><td class="who">Driver</td><td>Own completed rides</td></tr>
+        <tr><td><code>GET /api/tracking/rides/{id}/track</code></td><td class="who">Both</td><td>Driven path of a ride; drivers only their own</td></tr>
+        <tr><td><code>/ws</code></td><td class="who">Both</td><td>STOMP over WebSocket, live positions</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Internal API, not routed by the gateway</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Endpoint</th><th>Caller → owner</th><th>Does</th></tr></thead>
+      <tbody>
+        <tr><td><code>POST /internal/users</code></td><td class="who">Fleet → auth</td><td>Create a driver login, returns the user id</td></tr>
+        <tr><td><code>DELETE /internal/users/{id}</code></td><td class="who">Fleet → auth</td><td>Remove the login when a driver is deleted</td></tr>
+        <tr><td><code>GET /internal/vehicles</code></td><td class="who">Simulator → fleet</td><td>All trucks with depots, read at startup</td></tr>
+        <tr><td><code>POST /internal/vehicles/nearest</code></td><td class="who">Fleet → tracking</td><td>Orders the given truck ids by distance from a point</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Live channel</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Access</h3>
+      <ul>
+        <li>JWT claims: <code>sub</code> (user id), <code>role</code>, <code>exp</code></li>
+        <li>Token sent in the STOMP CONNECT frame</li>
+        <li>Dispatcher: <code>/topic/positions</code></li>
+        <li>Driver: <code>/topic/drivers/{own user id}</code></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Position message</h3>
+      <pre>{
+  "vehicleId": "…",
+  "rideId": "…",        // null when idle
+  "lat": 46.7712, "lon": 23.6236,
+  "heading": 274, "speedKmh": 62,
+  "recordedAt": "2026-12-13T14:02:11Z"
+}</pre>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Rules</h2>
+  <ul>
+    <li>A truck or driver is free when it is not on an in-progress ride.</li>
+    <li>A ride can be edited, reassigned or deleted only while planned.</li>
+    <li>Start is refused if the ride has no truck or driver, or if either is already on another in-progress ride.</li>
+    <li>A truck or driver on an in-progress ride cannot be deleted.</li>
+    <li>Only the assigned driver can start a ride.</li>
+  </ul>
+</section>
+
+</div>
+
+<div class="view" id="frontend-testing">
+
+<section>
+  <h2>Screens</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Dispatcher</h3>
+      <div class="tname">/map</div>
+      <ul>
+        <li>All trucks, marker turned to heading, coloured free or on ride</li>
+        <li>Side panel: fleet summary and truck list</li>
+        <li>Select a truck: details, its route, camera lock until the map is dragged</li>
+      </ul>
+      <div class="tname">/rides</div>
+      <ul>
+        <li>Table with status filter</li>
+        <li>Create: pick origin and destination on the map or by address search</li>
+        <li>Assign: suggested trucks, nearest first</li>
+      </ul>
+      <div class="tname">/vehicles · /drivers</div>
+      <ul>
+        <li>Table and form; depot picked on the map</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Driver</h3>
+      <div class="tname">/ride</div>
+      <ul>
+        <li>Current ride: route, own truck live, Start button</li>
+        <li>Empty state when nothing is assigned</li>
+      </ul>
+      <div class="tname">/history</div>
+      <ul>
+        <li>Completed rides; open one to see the driven path</li>
+      </ul>
+      <h3 style="margin-top:16px">Shared</h3>
+      <div class="tname">/login</div>
+      <ul>
+        <li>Email and password; lands on <code>/map</code> or <code>/ride</code> by role</li>
+        <li>Routes of the other role redirect away</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Frontend stack</h2>
+  <ul>
+    <li>Vite, React Router, MUI for tables and forms</li>
+    <li>TanStack Query for REST data</li>
+    <li><code>react-map-gl</code> on Mapbox GL for the map</li>
+    <li><code>@stomp/stompjs</code> for the live channel</li>
+    <li>Live positions kept in a small store outside the query cache, so one tick redraws markers only</li>
+  </ul>
+</section>
+
+<section>
+  <h2>When things fail</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Failure</th><th>Behaviour</th></tr></thead>
+      <tbody>
+        <tr><td>Invalid input, missing record, wrong role</td><td>400, 404, 403 with one JSON error shape</td></tr>
+        <tr><td>Rule broken, such as starting with a busy truck</td><td>409 with a readable message shown in the UI</td></tr>
+        <tr><td>Mapbox Directions unavailable</td><td>Ride is not created; 502</td></tr>
+        <tr><td>Auth unreachable while creating a driver</td><td>Nothing is saved; if the save fails after the login was created, the login is removed</td></tr>
+        <tr><td>Ride event delivered twice</td><td>Consumers ignore repeats; ride queues are durable</td></tr>
+        <tr><td>Position message lost</td><td>Accepted; the next one arrives a second later</td></tr>
+        <tr><td>WebSocket drops</td><td>Auto-reconnect; a truck with no update for 10 s is greyed out</td></tr>
+        <tr><td>Container starts before its dependency</td><td>Compose health checks; the simulator retries its vehicle load</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Testing</h2>
+  <div class="grid g3">
+    <div class="card">
+      <h3>Unit</h3>
+      <div class="sub">JUnit 5 · Mockito</div>
+      <ul><li>Ride state rules</li><li>Truck suggestion</li><li>Simulator movement along a route</li><li>JWT issue and verify</li></ul>
+    </div>
+    <div class="card">
+      <h3>Integration</h3>
+      <div class="sub">Spring test slices · Testcontainers</div>
+      <ul><li>Endpoint access per role</li><li>Nearest-truck query on real PostGIS</li><li>Event listeners on real RabbitMQ</li></ul>
+    </div>
+    <div class="card">
+      <h3>Frontend and demo</h3>
+      <div class="sub">Vitest · seeded data</div>
+      <ul><li>Login and role routing</li><li>Seed: 1 dispatcher, 3 drivers, 5 trucks in one city</li><li>Scripted run of one full ride</li></ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Repository</h2>
+  <pre>contracts/          shared events, API bodies, seed data
+gateway/            Spring Cloud Gateway
+auth-service/       Spring Boot
+fleet-service/      Spring Boot
+tracking-service/   Spring Boot
+gps-simulator/      Spring Boot
+frontend/           Vite + React, served by nginx
+docker-compose.yml  all containers, RabbitMQ, Postgres + PostGIS
+.env.example        Mapbox token, DB passwords, JWT key paths</pre>
+  <p class="note">One Maven build: a shared <code>contracts/</code> module for events and API bodies, plus one module per service.</p>
+</section>
+
+</div>
+
+</main>
+<script>
+(function () {
+  var views = document.querySelectorAll(".view");
+  var tabs = document.querySelectorAll(".tabs a");
+  function show() {
+    var id = location.hash.slice(1);
+    if (!document.getElementById(id) || !document.getElementById(id).classList.contains("view")) id = "overview";
+    views.forEach(function (v) { v.hidden = v.id !== id; });
+    tabs.forEach(function (a) {
+      var on = a.getAttribute("href") === "#" + id;
+      a.classList.toggle("on", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener("hashchange", show);
+  show();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: gps-simulator
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: 5672
+    username: ${RABBITMQ_USER:trucks}
+    password: ${RABBITMQ_PASSWORD:trucks}
+
+simulator:
+  # seed: trucks from contracts seed/vehicles.json. fleet: trucks from fleet-service.
+  vehicle-source: ${SIMULATOR_VEHICLE_SOURCE:seed}
+  tick: 1s
+  # A ride lasts its Mapbox duration divided by this factor.
+  speed-factor: ${SIMULATOR_SPEED_FACTOR:10}
+
+services:
+  fleet-url: ${FLEET_SERVICE_URL:http://localhost:8082}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

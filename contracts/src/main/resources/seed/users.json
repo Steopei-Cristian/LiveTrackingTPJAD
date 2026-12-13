@@ -1,0 +1,6 @@
+[
+  { "id": "00000000-0000-0000-0000-000000000001", "email": "dispatcher@livetracking.test", "password": "dispatcher-dev-1", "role": "DISPATCHER" },
+  { "id": "00000000-0000-0000-0000-000000000011", "email": "driver1@livetracking.test", "password": "driver-dev-1", "role": "DRIVER" },
+  { "id": "00000000-0000-0000-0000-000000000012", "email": "driver2@livetracking.test", "password": "driver-dev-2", "role": "DRIVER" },
+  { "id": "00000000-0000-0000-0000-000000000013", "email": "driver3@livetracking.test", "password": "driver-dev-3", "role": "DRIVER" }
+]
