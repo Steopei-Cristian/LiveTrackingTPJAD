@@ -84,7 +84,7 @@ public class VehicleService {
     public void delete(UUID id) {
         Vehicle vehicle = require(id);
         if (availability.busyVehicleIds().contains(id)) {
-            throw new ConflictException("The vehicle is currently on a ride.");
+            throw new ConflictException("The vehicle is on a ride and cannot be deleted.");
         }
         vehicleRepository.delete(vehicle);
         vehicleRepository.flush();

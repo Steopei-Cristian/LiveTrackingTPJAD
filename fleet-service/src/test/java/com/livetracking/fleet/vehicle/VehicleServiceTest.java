@@ -8,12 +8,20 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.livetracking.contracts.api.fleet.VehicleRequest;
 import com.livetracking.contracts.api.fleet.VehicleResponse;
+import com.livetracking.contracts.common.LatLon;
+import com.livetracking.contracts.common.Place;
 import com.livetracking.contracts.event.Events;
 import com.livetracking.contracts.event.VehicleCreatedEvent;
 import com.livetracking.contracts.event.VehicleDeletedEvent;
 import com.livetracking.fleet.TestJwtConfig;
 import com.livetracking.fleet.common.ConflictException;
 import com.livetracking.fleet.common.NotFoundException;
+import com.livetracking.fleet.driver.Driver;
+import com.livetracking.fleet.driver.DriverRepository;
+import com.livetracking.fleet.ride.Ride;
+import com.livetracking.fleet.ride.RideRepository;
+import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,11 +51,19 @@ class VehicleServiceTest {
     @Autowired
     private VehicleRepository repository;
 
+    @Autowired
+    private RideRepository rideRepository;
+
+    @Autowired
+    private DriverRepository driverRepository;
+
     @MockitoBean
     private RabbitTemplate rabbitTemplate;
 
     @BeforeEach
     void setUp() {
+        rideRepository.deleteAll();
+        driverRepository.deleteAll();
         repository.deleteAll();
         reset(rabbitTemplate);
     }
@@ -118,5 +134,68 @@ class VehicleServiceTest {
                 .isInstanceOf(NotFoundException.class)
                 .hasMessage("Vehicle not found.");
         verifyNoInteractions(rabbitTemplate);
+    }
+
+    @Test
+    void refusesToDeleteABusyVehicle() {
+        VehicleResponse created = service.create(new VehicleRequest("CJ-01-TRK", "Volvo FH16", 46.77, 23.62));
+        Driver driver = driverRepository.save(new Driver(UUID.randomUUID(), UUID.randomUUID(), "Ion", "111", "L1"));
+        Ride ride = new Ride(
+                UUID.randomUUID(),
+                new Place(46.77, 23.62, "A"),
+                new Place(46.78, 23.64, "B"),
+                List.of(new LatLon(46.77, 23.62), new LatLon(46.78, 23.64)),
+                1000.0,
+                120.0,
+                Instant.now());
+        ride.assign(created.id(), driver.getId());
+        ride.start(Instant.now());
+        rideRepository.save(ride);
+        reset(rabbitTemplate);
+
+        assertThatThrownBy(() -> service.delete(created.id()))
+                .isInstanceOf(ConflictException.class)
+                .hasMessage("The vehicle is on a ride and cannot be deleted.");
+        verifyNoInteractions(rabbitTemplate);
+    }
+
+    @Test
+    void deletingAVehicleUnassignsItsPlannedRides() {
+        VehicleResponse created = service.create(new VehicleRequest("CJ-01-TRK", "Volvo FH16", 46.77, 23.62));
+        Driver driver = driverRepository.save(new Driver(UUID.randomUUID(), UUID.randomUUID(), "Ion", "111", "L1"));
+        Ride ride = new Ride(
+                UUID.randomUUID(),
+                new Place(46.77, 23.62, "A"),
+                new Place(46.78, 23.64, "B"),
+                List.of(new LatLon(46.77, 23.62), new LatLon(46.78, 23.64)),
+                1000.0,
+                120.0,
+                Instant.now());
+        ride.assign(created.id(), driver.getId());
+        rideRepository.save(ride);
+
+        service.delete(created.id());
+
+        Ride reloaded = rideRepository.findById(ride.getId()).orElseThrow();
+        assertThat(reloaded.getVehicleId()).isNull();
+    }
+
+    @Test
+    void listShowsABusyVehicleAsNotFree() {
+        VehicleResponse created = service.create(new VehicleRequest("CJ-01-TRK", "Volvo FH16", 46.77, 23.62));
+        Driver driver = driverRepository.save(new Driver(UUID.randomUUID(), UUID.randomUUID(), "Ion", "111", "L1"));
+        Ride ride = new Ride(
+                UUID.randomUUID(),
+                new Place(46.77, 23.62, "A"),
+                new Place(46.78, 23.64, "B"),
+                List.of(new LatLon(46.77, 23.62), new LatLon(46.78, 23.64)),
+                1000.0,
+                120.0,
+                Instant.now());
+        ride.assign(created.id(), driver.getId());
+        ride.start(Instant.now());
+        rideRepository.save(ride);
+
+        assertThat(service.list()).singleElement().extracting(VehicleResponse::free).isEqualTo(false);
     }
 }

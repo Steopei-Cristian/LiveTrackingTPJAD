@@ -12,6 +12,7 @@ import com.livetracking.contracts.api.fleet.DriverCreateRequest;
 import com.livetracking.contracts.api.fleet.DriverResponse;
 import com.livetracking.fleet.auth.AuthClient;
 import com.livetracking.fleet.availability.Availability;
+import com.livetracking.fleet.common.ConflictException;
 import com.livetracking.fleet.common.NotFoundException;
 import com.livetracking.fleet.common.UpstreamException;
 import java.util.Optional;
@@ -110,5 +111,20 @@ class DriverServiceTest {
         assertThatThrownBy(() -> service.require(id))
                 .isInstanceOf(NotFoundException.class)
                 .hasMessage("Driver not found.");
+    }
+
+    @Test
+    void refusesToDeleteABusyDriver() {
+        UUID driverId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        Driver driver = new Driver(driverId, userId, "Ion Pop", "+40 700 111 222", "CJ-C-123");
+        when(repository.findById(driverId)).thenReturn(Optional.of(driver));
+        when(availability.busyDriverIds()).thenReturn(Set.of(driverId));
+
+        assertThatThrownBy(() -> service.delete(driverId))
+                .isInstanceOf(ConflictException.class)
+                .hasMessage("The driver is on a ride and cannot be deleted.");
+        verify(repository, never()).delete(any());
+        verify(authClient, never()).deleteLogin(any());
     }
 }

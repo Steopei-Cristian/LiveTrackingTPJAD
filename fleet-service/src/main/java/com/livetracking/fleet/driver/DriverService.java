@@ -66,7 +66,7 @@ public class DriverService {
     public void delete(UUID id) {
         Driver driver = require(id);
         if (availability.busyDriverIds().contains(id)) {
-            throw new ConflictException("The driver is currently on a ride.");
+            throw new ConflictException("The driver is on a ride and cannot be deleted.");
         }
         driverRepository.delete(driver);
         authClient.deleteLogin(driver.getUserId());
