@@ -11,11 +11,11 @@ spring:
     password: ${RABBITMQ_PASSWORD:trucks}
 
 simulator:
-  # seed: trucks from contracts seed/vehicles.json. fleet: trucks from fleet-service.
-  vehicle-source: ${SIMULATOR_VEHICLE_SOURCE:seed}
-  tick: 1s
+  tick: ${SIMULATOR_TICK:1s}
   # A ride lasts its Mapbox duration divided by this factor.
   speed-factor: ${SIMULATOR_SPEED_FACTOR:10}
+  bootstrap-retry-initial-delay: ${SIMULATOR_BOOTSTRAP_RETRY_INITIAL_DELAY:250ms}
+  bootstrap-retry-max-delay: ${SIMULATOR_BOOTSTRAP_RETRY_MAX_DELAY:5s}
 
 services:
   fleet-url: ${FLEET_SERVICE_URL:http://localhost:8082}
