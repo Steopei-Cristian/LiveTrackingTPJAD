@@ -21,6 +21,9 @@ spring:
 jwt:
   public-key-location: ${JWT_PUBLIC_KEY:file:../secrets/jwt-public.pem}
 
+tracking:
+  nearest-max-vehicles: 500
+
 management:
   endpoints:
     web:
