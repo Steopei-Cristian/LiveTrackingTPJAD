@@ -126,7 +126,7 @@ it('still allows assigning when suggestions fail')              // 502 -> info a
 @Test void aSecondAnnouncementChangesNothing()
 ```
 
-- [ ] **Step 2:** Run `mvn -pl fleet-service -am verify -Dtest='RideResetServiceTest,SimulatorStartedListenerIT'`. Expected: FAIL.
+- [ ] **Step 2:** Run `mvn -pl fleet-service -am verify -Dtest=RideResetServiceTest -Dit.test=SimulatorStartedListenerIT -Dsurefire.failIfNoSpecifiedTests=false`. Expected: FAIL. (Failsafe runs `*IT` classes and takes `-Dit.test`, not `-Dtest`.)
 - [ ] **Step 3:** Implement.
 - [ ] **Step 4:** Run again. Expected: PASS.
 - [ ] **Step 5:** Commit: `feat(fleet): reset rides when the simulator restarts`.
