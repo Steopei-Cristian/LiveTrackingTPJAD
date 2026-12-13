@@ -27,6 +27,7 @@ services:
 
 mapbox:
   token: ${MAPBOX_TOKEN:}
+  directions-url: ${MAPBOX_DIRECTIONS_URL:https://api.mapbox.com}
 
 management:
   endpoints:
