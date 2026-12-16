@@ -1,6 +1,7 @@
 package com.livetracking.tracking.position;
 
 import com.livetracking.contracts.api.tracking.TrackPoint;
+import com.livetracking.contracts.internal.DrivenDistanceResponse;
 import com.livetracking.contracts.internal.NearestVehicleResponse;
 import java.util.List;
 import java.util.Optional;
@@ -106,5 +107,21 @@ public class TrackingRepository {
                 """, params, (rs, row) -> new NearestVehicleResponse(
                 rs.getObject("vehicle_id", UUID.class),
                 rs.getObject("distance_m") == null ? null : rs.getDouble("distance_m")));
+    }
+
+    public List<DrivenDistanceResponse> drivenDistances(List<UUID> rideIds) {
+        if (rideIds.isEmpty()) return List.of();
+        return jdbc.getJdbcTemplate().query(con -> {
+            var statement = con.prepareStatement("""
+                    SELECT ride_id,
+                           ST_Length(ST_MakeLine(location::geometry ORDER BY recorded_at, id)::geography) AS driven_m
+                    FROM ride_points
+                    WHERE ride_id = ANY(?)
+                    GROUP BY ride_id
+                    HAVING count(*) >= 2
+                    """);
+            statement.setArray(1, con.createArrayOf("uuid", rideIds.toArray()));
+            return statement;
+        }, (rs, row) -> new DrivenDistanceResponse(rs.getObject("ride_id", UUID.class), rs.getDouble("driven_m")));
     }
 }

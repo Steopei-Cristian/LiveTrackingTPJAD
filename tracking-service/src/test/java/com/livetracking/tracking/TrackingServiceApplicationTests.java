@@ -201,6 +201,50 @@ class TrackingServiceApplicationTests {
     }
 
     @Test
+    void drivenDistanceFollowsRecordedOrderNotInsertOrder() throws Exception {
+        var ride = java.util.UUID.randomUUID();
+        var vehicle = java.util.UUID.randomUUID();
+        var t = java.time.Instant.parse("2026-12-13T10:00:00Z");
+        repository.appendRidePoint(ride, vehicle, 46.00, 23.00, 0, 20, t);
+        repository.appendRidePoint(ride, vehicle, 46.02, 23.00, 0, 20, t.plusSeconds(2));
+        repository.appendRidePoint(ride, vehicle, 46.01, 23.00, 0, 20, t.plusSeconds(1));
+
+        mvc.perform(post("/internal/rides/driven-distance")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"rideIds\":[\"" + ride + "\"]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].rideId").value(ride.toString()))
+                .andExpect(jsonPath("$[0].drivenM").value(
+                        org.hamcrest.Matchers.closeTo(2224, 5)));
+    }
+
+    @Test
+    void drivenDistanceLeavesOutRidesWithFewerThanTwoPoints() throws Exception {
+        var single = java.util.UUID.randomUUID();
+        var unknown = java.util.UUID.randomUUID();
+        repository.appendRidePoint(single, java.util.UUID.randomUUID(), 46.00, 23.00, 0, 20,
+                java.time.Instant.parse("2026-12-13T10:00:00Z"));
+
+        mvc.perform(post("/internal/rides/driven-distance")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"rideIds\":[\"" + single + "\",\"" + unknown + "\"]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    void drivenDistanceOfNoRidesIsEmpty() throws Exception {
+        mvc.perform(post("/internal/rides/driven-distance")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"rideIds\":[]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
     void rabbitListenersConsumeLifecycleAndVehicleEventsIdempotently() {
         var started = java.time.Instant.now();
         var doneRide = java.util.UUID.randomUUID();
