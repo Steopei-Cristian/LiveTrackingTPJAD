@@ -7,6 +7,7 @@ import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import type { AssignmentRequest, RideRequest, RideResponse, RideStatus } from '../contracts/api'
 import { useDrivers } from '../features/drivers/driversApi'
@@ -29,6 +30,7 @@ type FormState = { open: false } | { open: true; ride: RideResponse | null }
 export function RidesPage() {
   const [filter, setFilter] = useState<Filter>('ALL')
   const rides = useRides(filter === 'ALL' ? undefined : filter)
+  const allRides = useRides()
   const vehicles = useVehicles()
   const drivers = useDrivers()
   const createRide = useCreateRide()
@@ -40,6 +42,24 @@ export function RidesPage() {
   const [assigning, setAssigning] = useState<RideResponse | null>(null)
   const [toDelete, setToDelete] = useState<RideResponse | null>(null)
   const [viewing, setViewing] = useState<RideResponse | null>(null)
+  const [searchParams, setSearchParams] = useSearchParams()
+  // A notification links here with ?view=<rideId>. An id that is not in the list is ignored.
+  const viewId = searchParams.get('view')
+  const shownRide = viewing ?? (viewId ? allRides.data?.find((ride) => ride.id === viewId) ?? null : null)
+
+  const closeView = () => {
+    setViewing(null)
+    if (viewId) {
+      setSearchParams(
+        (current) => {
+          const next = new URLSearchParams(current)
+          next.delete('view')
+          return next
+        },
+        { replace: true },
+      )
+    }
+  }
 
   const editing = form.open ? form.ride : null
   const saveMutation = editing ? updateRide : createRide
@@ -140,12 +160,12 @@ export function RidesPage() {
       />
 
       <RideViewDialog
-        ride={viewing}
-        details={viewing ? [
-          vehicles.data?.find((v) => v.id === viewing.vehicleId)?.plate,
-          drivers.data?.find((d) => d.id === viewing.driverId)?.name,
+        ride={shownRide}
+        details={shownRide ? [
+          vehicles.data?.find((v) => v.id === shownRide.vehicleId)?.plate,
+          drivers.data?.find((d) => d.id === shownRide.driverId)?.name,
         ].filter(Boolean).join(' · ') : undefined}
-        onClose={() => setViewing(null)}
+        onClose={closeView}
       />
 
       <ConfirmDialog

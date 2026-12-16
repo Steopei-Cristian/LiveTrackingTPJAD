@@ -8,12 +8,15 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.ArgumentMatchers.argThat;
 
+import com.livetracking.contracts.api.fleet.NotificationType;
 import com.livetracking.contracts.api.fleet.RideResponse;
 import com.livetracking.contracts.common.LatLon;
 import com.livetracking.contracts.common.Place;
 import com.livetracking.contracts.common.RideStatus;
 import com.livetracking.contracts.event.Events;
+import com.livetracking.contracts.event.NotificationCreatedEvent;
 import com.livetracking.contracts.event.RideStartedEvent;
 import com.livetracking.fleet.TestJwtConfig;
 import com.livetracking.fleet.common.ConflictException;
@@ -21,6 +24,8 @@ import com.livetracking.fleet.common.ForbiddenException;
 import com.livetracking.fleet.common.NotFoundException;
 import com.livetracking.fleet.driver.Driver;
 import com.livetracking.fleet.driver.DriverRepository;
+import com.livetracking.fleet.notification.NotificationRepository;
+import com.livetracking.fleet.notification.NotificationService;
 import com.livetracking.fleet.vehicle.Vehicle;
 import com.livetracking.fleet.vehicle.VehicleRepository;
 import java.time.Clock;
@@ -43,6 +48,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -80,8 +86,14 @@ class DriverRideServiceTest {
     @Autowired
     private DriverRepository driverRepository;
 
+    @Autowired
+    private NotificationRepository notificationRepository;
+
     @MockitoBean
     private RabbitTemplate rabbitTemplate;
+
+    @MockitoSpyBean
+    private NotificationService notificationService;
 
     private Vehicle vehicle1;
     private Vehicle vehicle2;
@@ -95,6 +107,7 @@ class DriverRideServiceTest {
         rideRepository.deleteAll();
         driverRepository.deleteAll();
         vehicleRepository.deleteAll();
+        notificationRepository.deleteAll();
         reset(rabbitTemplate);
 
         vehicle1 = vehicleRepository.save(new Vehicle(UUID.randomUUID(), "CJ-01-TRK", "Volvo", 46.77, 23.62));
@@ -242,6 +255,68 @@ class DriverRideServiceTest {
             Thread.currentThread().interrupt();
             return ex;
         }
+    }
+
+    @Test
+    void startCreatesARideStartedNotification() {
+        Ride ride = saveRide(Instant.parse("2026-12-13T10:00:00Z"), vehicle1, driver1);
+
+        service.start(ride.getId(), driver1.getUserId());
+
+        verify(notificationService).rideStarted(argThat(started -> started.getId().equals(ride.getId())));
+        assertThat(notificationRepository.findAll())
+                .singleElement()
+                .satisfies(n -> {
+                    assertThat(n.getType()).isEqualTo(NotificationType.RIDE_STARTED);
+                    assertThat(n.getRideId()).isEqualTo(ride.getId());
+                    assertThat(n.getVehicleId()).isEqualTo(vehicle1.getId());
+                    assertThat(n.getBody()).isEqualTo("Andrei · CJ-01-TRK · Origin → Dest");
+                });
+        verify(rabbitTemplate)
+                .convertAndSend(eq(Events.EXCHANGE), eq(Events.NOTIFICATION_CREATED), any(NotificationCreatedEvent.class));
+    }
+
+    @Test
+    void startRejectedBecauseTruckIsBusyCreatesNoNotification() {
+        Ride active = saveRide(Instant.parse("2026-12-13T09:00:00Z"), vehicle1, driver2);
+        active.start(Instant.parse("2026-12-13T09:30:00Z"));
+        rideRepository.save(active);
+        Ride planned = saveRide(Instant.parse("2026-12-13T10:00:00Z"), vehicle1, driver1);
+
+        assertThatThrownBy(() -> service.start(planned.getId(), driver1.getUserId()))
+                .isInstanceOf(ConflictException.class);
+
+        verifyNoInteractions(notificationService);
+        assertThat(notificationRepository.count()).isZero();
+        verifyNoInteractions(rabbitTemplate);
+    }
+
+    @Test
+    void completeCreatesARideCompletedNotification() {
+        Ride ride = saveRide(Instant.parse("2026-12-13T10:00:00Z"), vehicle1, driver1);
+        ride.start(Instant.parse("2026-12-13T10:05:00Z"));
+        rideRepository.save(ride);
+
+        service.complete(ride.getId());
+
+        verify(notificationService).rideCompleted(argThat(completed -> completed.getId().equals(ride.getId())));
+        assertThat(notificationRepository.findAll())
+                .singleElement()
+                .satisfies(n -> {
+                    assertThat(n.getType()).isEqualTo(NotificationType.RIDE_COMPLETED);
+                    assertThat(n.getTitle()).isEqualTo("Ride completed");
+                });
+    }
+
+    @Test
+    void completeOfARideNotInProgressCreatesNoNotification() {
+        Ride planned = saveRide(Instant.parse("2026-12-13T10:00:00Z"), vehicle1, driver1);
+
+        service.complete(planned.getId());
+        service.complete(UUID.randomUUID());
+
+        verifyNoInteractions(notificationService);
+        assertThat(notificationRepository.count()).isZero();
     }
 
     @Test

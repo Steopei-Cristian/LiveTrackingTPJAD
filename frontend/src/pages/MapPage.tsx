@@ -11,7 +11,8 @@ import ListItemButton from '@mui/material/ListItemButton'
 import ListItemText from '@mui/material/ListItemText'
 import Typography from '@mui/material/Typography'
 import { QueryClient, QueryClientContext, QueryClientProvider } from '@tanstack/react-query'
-import { useContext, useMemo, useState } from 'react'
+import { useContext, useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { MapCanvas } from '../features/map/MapCanvas'
 import { trucksFromPositions } from '../features/map/fleetMapModels'
 import { useMapDrivers, useMapRides, useMapSummary, useMapVehicles } from '../features/map/fleetMapApi'
@@ -34,7 +35,33 @@ function FleetMapContent() {
   const liveState = useLiveConnection()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [cameraLocked, setCameraLocked] = useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestedVehicleId = searchParams.get('vehicle')
   const rows = vehicles.data ?? []
+
+  // A notification links here with ?vehicle=<id>: select that truck and lock the camera on it, then
+  // drop the parameter so later clicks behave normally. An id that is not in the list is ignored.
+  const [appliedVehicleId, setAppliedVehicleId] = useState<string | null>(null)
+  if (!requestedVehicleId && appliedVehicleId) {
+    setAppliedVehicleId(null)
+  } else if (requestedVehicleId && vehicles.data && appliedVehicleId !== requestedVehicleId) {
+    setAppliedVehicleId(requestedVehicleId)
+    if (vehicles.data.some((vehicle) => vehicle.id === requestedVehicleId)) {
+      setSelectedId(requestedVehicleId)
+      setCameraLocked(true)
+    }
+  }
+  useEffect(() => {
+    if (!requestedVehicleId || !vehicles.data) return
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        next.delete('vehicle')
+        return next
+      },
+      { replace: true },
+    )
+  }, [requestedVehicleId, vehicles.data, setSearchParams])
   const selectedVehicle = rows.find((vehicle) => vehicle.id === selectedId)
   const selectedRide = useMemo(
     () => (rides.data ?? []).find((ride) => ride.vehicleId === selectedId && ride.status === 'IN_PROGRESS'),
