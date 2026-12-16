@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import dayjs from 'dayjs'
 import { api } from '../../api/http'
 import type { StatsResponse } from '../../contracts/api'
@@ -14,6 +14,7 @@ export interface UseStatsArgs {
 export function useStats({ period, driverId, mine = false }: UseStatsArgs) {
   const { from, to } = periodRange(period, dayjs())
   return useQuery({
+    placeholderData: keepPreviousData,
     queryKey: ['stats', mine ? 'me' : 'fleet', from, to, driverId ?? null],
     queryFn: () => {
       const params = new URLSearchParams()
