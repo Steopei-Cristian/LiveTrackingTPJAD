@@ -28,7 +28,7 @@ spring:
             - id: fleet
               uri: ${FLEET_SERVICE_URL:http://localhost:8082}
               predicates:
-                - Path=/api/vehicles/**,/api/drivers/**,/api/rides/**,/api/fleet/**
+                - Path=/api/vehicles/**,/api/drivers/**,/api/rides/**,/api/fleet/**,/api/stats/**,/api/notifications/**
 
 jwt:
   public-key-location: ${JWT_PUBLIC_KEY:file:../secrets/jwt-public.pem}

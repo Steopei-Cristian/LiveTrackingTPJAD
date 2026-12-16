@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { getSession } from '../auth/session'
+import { DashboardPage } from '../pages/DashboardPage'
+import { DriverDashboardPage } from '../pages/DriverDashboardPage'
 import { DriverRidePage } from '../pages/DriverRidePage'
 import { DriversPage } from '../pages/DriversPage'
 import { HistoryPage } from '../pages/HistoryPage'
@@ -23,6 +25,7 @@ export function AppRouter() {
       <Route path={paths.login} element={<LoginPage />} />
       <Route element={<AppLayout />}>
         <Route element={<RequireRole role="DISPATCHER" />}>
+          <Route path={paths.dashboard} element={<DashboardPage />} />
           <Route path={paths.map} element={<MapPage />} />
           <Route path={paths.rides} element={<RidesPage />} />
           <Route path={paths.vehicles} element={<VehiclesPage />} />
@@ -31,6 +34,7 @@ export function AppRouter() {
         <Route element={<RequireRole role="DRIVER" />}>
           <Route path={paths.driverRide} element={<DriverRidePage />} />
           <Route path={paths.history} element={<HistoryPage />} />
+          <Route path={paths.driverDashboard} element={<DriverDashboardPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Fallback />} />

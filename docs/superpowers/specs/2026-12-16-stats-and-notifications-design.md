@@ -33,7 +33,7 @@ The two features are independent and can be built in parallel.
 | Distance | Distance actually driven, measured by PostGIS in `tracking-service` from the ride's GPS points, on request. |
 | Period | Last 7 days, Last 30 days, All time, or a custom range picked on a calendar. |
 | Who creates notifications | `fleet-service`, in the same transaction that starts or completes the ride. |
-| Who pushes them live | `tracking-service`, on the STOMP connection the browser already has. |
+| Who pushes them live | `tracking-service`, over its existing STOMP endpoint `/ws`. |
 | Storage | Stored with read/unread state; missed notifications are there at next login. |
 | Read state | One shared list. There is a single dispatcher account. |
 | Clicking a notification | Marks it read and opens the ride. |
@@ -244,8 +244,10 @@ also gets the notification bell.
 - Bell icon with an unread badge in the dispatcher's top bar.
 - The list is loaded with `GET /api/notifications` after login and kept in the
   TanStack Query cache.
-- The dispatcher subscribes to `/topic/notifications` on the existing STOMP
-  connection. A new notification is added to the top of the cached list,
+- The bell opens its own STOMP connection for as long as the dispatcher is
+  logged in, subscribed only to `/topic/notifications`. (The position
+  connection is opened by the map pages only, so it cannot carry
+  notifications on other pages.) A new notification is added to the top of the cached list,
   raises the unread count, and slides in as a toast at the top right for about
   5 seconds.
 - The dropdown lists phone-style cards: an icon for the type, bold title, body,

@@ -114,3 +114,37 @@ export interface RideTrackResponse {
   rideId: string
   points: TrackPoint[]
 }
+
+// Statistics: GET /api/stats (dispatcher) and GET /api/stats/me (driver).
+// Dates are calendar days (YYYY-MM-DD) in Europe/Bucharest, inclusive.
+export interface StatsResponse {
+  from: string
+  to: string
+  rides: { completed: number; inProgress: number; planned: number }
+  distance: { totalKm: number; averageKmPerRide: number }
+  distanceMeasured: boolean
+  perDay: { date: string; completedRides: number; km: number }[]
+  /** Filled only in the dispatcher's fleet-wide view. */
+  perTruck: { vehicleId: string; plate: string; rides: number; km: number }[]
+  /** Filled only in the dispatcher's fleet-wide view. */
+  perDriver: { driverId: string; name: string; rides: number; km: number }[]
+}
+
+// Notifications: GET /api/notifications, POST /api/notifications/{id}/read, POST /api/notifications/read-all.
+export type NotificationType = 'RIDE_STARTED' | 'RIDE_COMPLETED'
+
+export interface NotificationResponse {
+  id: string
+  type: NotificationType
+  rideId: string
+  vehicleId: string | null
+  title: string
+  body: string
+  createdAt: string
+  read: boolean
+}
+
+export interface NotificationListResponse {
+  unreadCount: number
+  notifications: NotificationResponse[]
+}

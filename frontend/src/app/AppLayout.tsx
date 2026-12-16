@@ -6,10 +6,12 @@ import Typography from '@mui/material/Typography'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { clearSession, getSession } from '../auth/session'
 import type { Role } from '../contracts/api'
+import { NotificationBell } from '../features/notifications/NotificationBell'
 import { paths } from './paths'
 
 const links: Record<Role, { to: string; label: string }[]> = {
   DISPATCHER: [
+    { to: paths.dashboard, label: 'Dashboard' },
     { to: paths.map, label: 'Map' },
     { to: paths.rides, label: 'Rides' },
     { to: paths.vehicles, label: 'Vehicles' },
@@ -18,6 +20,7 @@ const links: Record<Role, { to: string; label: string }[]> = {
   DRIVER: [
     { to: paths.driverRide, label: 'Current ride' },
     { to: paths.history, label: 'History' },
+    { to: paths.driverDashboard, label: 'Dashboard' },
   ],
 }
 
@@ -45,6 +48,7 @@ export function AppLayout() {
               </Button>
             ))}
           <Box sx={{ flexGrow: 1 }} />
+          {session?.role === 'DISPATCHER' && <NotificationBell />}
           <Button color="inherit" onClick={logOut}>
             Log out
           </Button>
