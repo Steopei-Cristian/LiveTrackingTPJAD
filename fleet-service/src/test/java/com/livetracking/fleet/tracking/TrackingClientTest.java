@@ -12,6 +12,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import com.livetracking.contracts.internal.NearestVehicleResponse;
 import com.livetracking.fleet.common.UpstreamException;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,8 @@ import org.springframework.test.web.client.MockRestServiceServer;
 class TrackingClientTest {
 
     private static final String NEAREST_URL = "http://localhost:8083/internal/vehicles/nearest";
+
+    private static final String DRIVEN_URL = "http://localhost:8083/internal/rides/driven-distance";
 
     @Autowired
     private TrackingClient trackingClient;
@@ -75,6 +78,43 @@ class TrackingClientTest {
         assertThatThrownBy(() -> trackingClient.nearest(46.77, 23.62, List.of(UUID.randomUUID())))
                 .isInstanceOf(UpstreamException.class)
                 .hasMessage("The tracking service could not be reached.");
+        server.verify();
+    }
+
+    @Test
+    void drivenDistancesMapsTheResponseByRide() {
+        UUID r1 = UUID.randomUUID();
+        UUID r2 = UUID.randomUUID();
+        server.expect(requestTo(DRIVEN_URL))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.rideIds[0]").value(r1.toString()))
+                .andExpect(jsonPath("$.rideIds[1]").value(r2.toString()))
+                .andRespond(withSuccess("""
+                        [{"rideId":"%s","drivenM":8119.3}]
+                        """.formatted(r1), MediaType.APPLICATION_JSON));
+
+        Map<UUID, Double> result = trackingClient.drivenDistances(List.of(r1, r2));
+
+        assertThat(result).containsExactlyEntriesOf(Map.of(r1, 8119.3));
+        server.verify();
+    }
+
+    @Test
+    void drivenDistancesThrowsUpstreamOnServerError() {
+        server.expect(requestTo(DRIVEN_URL))
+                .andExpect(method(HttpMethod.POST))
+                .andRespond(withServerError());
+
+        assertThatThrownBy(() -> trackingClient.drivenDistances(List.of(UUID.randomUUID())))
+                .isInstanceOf(UpstreamException.class)
+                .hasMessage("The tracking service could not be reached.");
+        server.verify();
+    }
+
+    @Test
+    void drivenDistancesOfNoRidesSendsNoRequest() {
+        assertThat(trackingClient.drivenDistances(List.of())).isEmpty();
         server.verify();
     }
 }

@@ -71,4 +71,8 @@ public class TrackingDataService {
         }
         return repository.nearest(lat, lon, vehicleIds);
     }
+
+    public List<com.livetracking.contracts.internal.DrivenDistanceResponse> drivenDistances(List<UUID> rideIds) {
+        return repository.drivenDistances(rideIds);
+    }
 }
