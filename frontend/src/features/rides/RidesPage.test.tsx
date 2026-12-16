@@ -56,6 +56,12 @@ const inProgressRide: RideResponse = {
   startedAt: '2026-12-13T10:15:00Z',
 }
 
+// Both test map clicks pick 46.78, 23.64, so the preview asks for a route between that point and itself.
+const DIRECTIONS_PATH = '/directions/v5/mapbox/driving/23.64,46.78;23.64,46.78'
+const directionsBody = {
+  routes: [{ distance: 2100, duration: 300, geometry: { coordinates: [[23.64, 46.78], [23.65, 46.79]] } }],
+}
+
 let routes: Record<string, Handler>
 let fetchMock: ReturnType<typeof vi.fn>
 
@@ -93,6 +99,7 @@ describe('RidesPage', () => {
   beforeEach(() => {
     saveToken(fakeToken('DISPATCHER'))
     routes = {
+      [`GET ${DIRECTIONS_PATH}`]: () => ({ status: 200, body: directionsBody }),
       'GET /api/rides': () => ({ status: 200, body: [plannedRide] }),
       'GET /api/vehicles': () => ({ status: 200, body: [vehicle] }),
       'GET /api/drivers': () => ({ status: 200, body: [driver] }),
@@ -138,7 +145,8 @@ describe('RidesPage', () => {
     const maps = screen.getAllByTestId('map')
     await user.click(maps[0])
     await user.click(maps[1])
-    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.click(await screen.findByRole('button', { name: 'Save' }))
 
     await waitFor(() => expect(callsTo('POST', '/api/rides')).toHaveLength(1))
     const [, init] = callsTo('POST', '/api/rides')[0]
@@ -148,21 +156,72 @@ describe('RidesPage', () => {
     })
   })
 
-  it('keeps Save disabled until both places are set', async () => {
+  it('keeps Next disabled until both places are set', async () => {
     const user = userEvent.setup({ delay: null })
     renderPage()
     await screen.findByText('Depot')
 
     await user.click(screen.getByRole('button', { name: 'New ride' }))
-    const saveButton = screen.getByRole('button', { name: 'Save' })
-    expect(saveButton).toBeDisabled()
+    const nextButton = screen.getByRole('button', { name: 'Next' })
+    expect(nextButton).toBeDisabled()
 
     const maps = screen.getAllByTestId('map')
     await user.click(maps[0])
-    expect(saveButton).toBeDisabled()
+    expect(nextButton).toBeDisabled()
 
     await user.click(maps[1])
-    expect(saveButton).toBeEnabled()
+    expect(nextButton).toBeEnabled()
+  })
+
+  it('previews the route with distance and time before saving', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderPage()
+    await screen.findByText('Depot')
+
+    await user.click(screen.getByRole('button', { name: 'New ride' }))
+    const maps = screen.getAllByTestId('map')
+    await user.click(maps[0])
+    await user.click(maps[1])
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+
+    const dialog = screen.getByRole('dialog')
+    expect(await within(dialog).findByText('2.1 km · about 5 min')).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Save' })).toBeEnabled()
+    expect(callsTo('POST', '/api/rides')).toHaveLength(0)
+  })
+
+  it('goes back from the preview with both places kept', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderPage()
+    await screen.findByText('Depot')
+
+    await user.click(screen.getByRole('button', { name: 'New ride' }))
+    const maps = screen.getAllByTestId('map')
+    await user.click(maps[0])
+    await user.click(maps[1])
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.click(await screen.findByRole('button', { name: 'Back' }))
+
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getAllByText('46.7800, 23.6400')).toHaveLength(2)
+    expect(within(dialog).getByRole('button', { name: 'Next' })).toBeEnabled()
+  })
+
+  it('blocks Save when no route is found for the preview', async () => {
+    const user = userEvent.setup({ delay: null })
+    routes[`GET ${DIRECTIONS_PATH}`] = () => ({ status: 200, body: { routes: [] } })
+    renderPage()
+    await screen.findByText('Depot')
+
+    await user.click(screen.getByRole('button', { name: 'New ride' }))
+    const maps = screen.getAllByTestId('map')
+    await user.click(maps[0])
+    await user.click(maps[1])
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+
+    const dialog = screen.getByRole('dialog')
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('No route could be found between these points.')
+    expect(within(dialog).getByRole('button', { name: 'Save' })).toBeDisabled()
   })
 
   it('shows the server message when no route is found', async () => {
@@ -178,12 +237,11 @@ describe('RidesPage', () => {
     const maps = screen.getAllByTestId('map')
     await user.click(maps[0])
     await user.click(maps[1])
-    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.click(await screen.findByRole('button', { name: 'Save' }))
 
     const dialog = screen.getByRole('dialog')
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-      'No route could be found between these points.',
-    )
+    expect(await within(dialog).findByText('No route could be found between these points.')).toBeInTheDocument()
   })
 
   it('assigns a truck and a driver', async () => {
