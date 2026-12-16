@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { getSession } from '../auth/session'
 import { DriverRidePage } from '../pages/DriverRidePage'
+import { DispatcherHistoryPage } from '../pages/DispatcherHistoryPage'
 import { DriversPage } from '../pages/DriversPage'
 import { HistoryPage } from '../pages/HistoryPage'
 import { LoginPage } from '../pages/LoginPage'
@@ -27,6 +28,7 @@ export function AppRouter() {
           <Route path={paths.rides} element={<RidesPage />} />
           <Route path={paths.vehicles} element={<VehiclesPage />} />
           <Route path={paths.drivers} element={<DriversPage />} />
+          <Route path={paths.rideHistory} element={<DispatcherHistoryPage />} />
         </Route>
         <Route element={<RequireRole role="DRIVER" />}>
           <Route path={paths.driverRide} element={<DriverRidePage />} />
