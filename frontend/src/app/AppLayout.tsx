@@ -14,7 +14,6 @@ const links: Record<Role, { to: string; label: string }[]> = {
     { to: paths.rides, label: 'Rides' },
     { to: paths.vehicles, label: 'Vehicles' },
     { to: paths.drivers, label: 'Drivers' },
-    { to: paths.rideHistory, label: 'History' },
   ],
   DRIVER: [
     { to: paths.driverRide, label: 'Current ride' },

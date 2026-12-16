@@ -8,8 +8,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import type { RideResponse } from '../../contracts/api'
-import { MapCanvas } from '../map/MapCanvas'
-import { useRideTrack } from './historyApi'
+import { RideTrackView } from './RideTrackView'
 
 interface RideHistoryProps {
   rides: RideResponse[]
@@ -23,7 +22,6 @@ interface RideHistoryProps {
 export function RideHistory({ rides, loading, error, describe }: RideHistoryProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const selected = rides.find((ride) => ride.id === selectedId)
-  const track = useRideTrack(selected ? selected.id : null)
 
   if (loading) return <Box sx={{ p: 4, display: 'flex', justifyContent: 'center' }}><CircularProgress aria-label="Loading ride history" /></Box>
 
@@ -53,12 +51,7 @@ export function RideHistory({ rides, loading, error, describe }: RideHistoryProp
           {selected && (
             <Box sx={{ flex: 1, minWidth: 0, minHeight: 420 }}>
               <Typography variant="h6" gutterBottom>{selected.origin.label} → {selected.destination.label}</Typography>
-              {track.isLoading && <CircularProgress aria-label="Loading driven path" />}
-              {track.isError && <Alert severity="error" sx={{ mb: 1 }}>{track.error instanceof Error ? track.error.message : 'The driven path could not be loaded.'}</Alert>}
-              {!track.isLoading && !track.isError && track.data?.points.length === 0 && (
-                <Alert severity="info" sx={{ mb: 1 }}>No GPS points were recorded for this ride.</Alert>
-              )}
-              <MapCanvas route={selected.route} track={track.data?.points ?? []} height={480} />
+              <RideTrackView key={selected.id} ride={selected} />
             </Box>
           )}
         </Stack>

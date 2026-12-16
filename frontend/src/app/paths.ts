@@ -6,7 +6,6 @@ export const paths = {
   rides: '/rides',
   vehicles: '/vehicles',
   drivers: '/drivers',
-  rideHistory: '/completed-rides',
   driverRide: '/ride',
   history: '/history',
 } as const

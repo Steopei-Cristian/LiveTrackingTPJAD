@@ -19,9 +19,11 @@ interface RidesTableProps {
   onEdit: (ride: RideResponse) => void
   onAssign: (ride: RideResponse) => void
   onDelete: (ride: RideResponse) => void
+  /** Opens a completed ride's route and driven path. */
+  onView: (ride: RideResponse) => void
 }
 
-export function RidesTable({ rides, vehicles, drivers, onEdit, onAssign, onDelete }: RidesTableProps) {
+export function RidesTable({ rides, vehicles, drivers, onEdit, onAssign, onDelete, onView }: RidesTableProps) {
   const vehiclePlates = new Map(vehicles.map((v) => [v.id, v.plate]))
   const driverNames = new Map(drivers.map((d) => [d.id, d.name]))
 
@@ -45,7 +47,12 @@ export function RidesTable({ rides, vehicles, drivers, onEdit, onAssign, onDelet
           </TableRow>
         ) : (
           rides.map((ride) => (
-            <TableRow key={ride.id}>
+            <TableRow
+              key={ride.id}
+              hover={ride.status === 'COMPLETED'}
+              onClick={ride.status === 'COMPLETED' ? () => onView(ride) : undefined}
+              sx={ride.status === 'COMPLETED' ? { cursor: 'pointer' } : undefined}
+            >
               <TableCell>{ride.origin.label}</TableCell>
               <TableCell>{ride.destination.label}</TableCell>
               <TableCell>{(ride.distanceM / 1000).toFixed(1)}</TableCell>
@@ -53,6 +60,11 @@ export function RidesTable({ rides, vehicles, drivers, onEdit, onAssign, onDelet
               <TableCell>{ride.vehicleId ? (vehiclePlates.get(ride.vehicleId) ?? '—') : '—'}</TableCell>
               <TableCell>{ride.driverId ? (driverNames.get(ride.driverId) ?? '—') : '—'}</TableCell>
               <TableCell align="right">
+                {ride.status === 'COMPLETED' && (
+                  <Button size="small" onClick={(event) => { event.stopPropagation(); onView(ride) }}>
+                    View
+                  </Button>
+                )}
                 {ride.status === 'PLANNED' && (
                   <>
                     <Button size="small" onClick={() => onEdit(ride)}>

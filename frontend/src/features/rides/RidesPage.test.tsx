@@ -267,6 +267,38 @@ describe('RidesPage', () => {
     expect(JSON.parse(String(init?.body))).toEqual({ vehicleId: 'v1', driverId: 'd1' })
   })
 
+  it('opens a completed ride with its route and driven path', async () => {
+    const user = userEvent.setup({ delay: null })
+    const completedRide: RideResponse = {
+      ...plannedRide,
+      id: 'r3',
+      origin: { lat: 45.79, lon: 24.15, label: 'Sibiu' },
+      destination: { lat: 46.07, lon: 23.58, label: 'Alba Iulia' },
+      status: 'COMPLETED',
+      startedAt: '2026-12-13T10:15:00Z',
+      completedAt: '2026-12-13T11:00:00Z',
+    }
+    routes['GET /api/rides'] = () => ({ status: 200, body: [completedRide] })
+    routes['GET /api/tracking/rides/r3/track'] = () => ({ status: 200, body: { rideId: 'r3', points: [] } })
+    renderPage()
+
+    const row = (await screen.findByText('Sibiu')).closest('tr')!
+    expect(within(row).queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+    await user.click(within(row).getByRole('button', { name: 'View' }))
+
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByText('Sibiu → Alba Iulia')).toBeInTheDocument()
+    expect(await within(dialog).findByText(/CJ-01-TRK · Andrei Pop/)).toBeInTheDocument()
+    await waitFor(() => expect(callsTo('GET', '/api/tracking/rides/r3/track')).toHaveLength(1))
+    expect(await within(dialog).findByText('No GPS points were recorded for this ride.')).toBeInTheDocument()
+
+    await user.click(within(dialog).getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    await user.click(screen.getByText('Alba Iulia'))
+    expect(screen.getByRole('dialog')).toHaveTextContent('Sibiu → Alba Iulia')
+  })
+
   it('offers no Edit, Assign or Delete on a ride in progress', async () => {
     routes['GET /api/rides'] = () => ({ status: 200, body: [inProgressRide] })
     renderPage()

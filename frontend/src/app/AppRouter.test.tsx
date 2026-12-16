@@ -26,7 +26,7 @@ describe('AppRouter', () => {
 
     expect(screen.getByRole('heading', { name: 'Live map' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Vehicles' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute('href', '/completed-rides')
+    expect(screen.queryByRole('link', { name: 'History' })).not.toBeInTheDocument()
   })
 
   it('sends a driver who opens a dispatcher route to their current ride', () => {
