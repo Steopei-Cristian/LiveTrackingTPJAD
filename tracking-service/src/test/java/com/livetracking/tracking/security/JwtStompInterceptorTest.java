@@ -93,6 +93,27 @@ class JwtStompInterceptorTest {
                 .isInstanceOf(AccessDeniedException.class);
     }
 
+    @Test
+    void dispatcherMaySubscribeToNotifications() {
+        var dispatcher = StompHeaderAccessor.create(StompCommand.SUBSCRIBE);
+        dispatcher.setUser(authentication("DISPATCHER"));
+        dispatcher.setDestination("/topic/notifications");
+
+        Message<?> result = interceptor.preSend(message(dispatcher), channel);
+
+        assertThat(result).isNotNull();
+    }
+
+    @Test
+    void driverIsRefusedNotifications() {
+        var driver = StompHeaderAccessor.create(StompCommand.SUBSCRIBE);
+        driver.setUser(authentication("DRIVER"));
+        driver.setDestination("/topic/notifications");
+
+        assertThatThrownBy(() -> interceptor.preSend(message(driver), channel))
+                .isInstanceOf(AccessDeniedException.class);
+    }
+
     private JwtAuthenticationToken authentication(String role) {
         return (JwtAuthenticationToken) converter.convert(jwt(role));
     }

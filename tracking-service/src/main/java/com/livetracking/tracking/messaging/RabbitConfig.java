@@ -33,6 +33,7 @@ public class RabbitConfig {
     @Bean public Queue rideStartedQueue() { return QueueBuilder.durable(Queues.TRACKING_RIDE_STARTED).build(); }
     @Bean public Queue rideCompletedQueue() { return QueueBuilder.durable(Queues.TRACKING_RIDE_COMPLETED).build(); }
     @Bean public Queue simulatorStartedQueue() { return QueueBuilder.durable(Queues.TRACKING_SIMULATOR_STARTED).build(); }
+    @Bean public Queue notificationCreatedQueue() { return QueueBuilder.durable(Queues.TRACKING_NOTIFICATION_CREATED).build(); }
 
     @Bean public Binding gpsPositionBinding(@Qualifier("gpsPositionQueue") Queue gpsPositionQueue, TopicExchange eventsExchange) {
         return BindingBuilder.bind(gpsPositionQueue).to(eventsExchange).with(Events.GPS_POSITION);
@@ -48,5 +49,8 @@ public class RabbitConfig {
     }
     @Bean public Binding simulatorStartedBinding(@Qualifier("simulatorStartedQueue") Queue simulatorStartedQueue, TopicExchange eventsExchange) {
         return BindingBuilder.bind(simulatorStartedQueue).to(eventsExchange).with(Events.SIMULATOR_STARTED);
+    }
+    @Bean public Binding notificationCreatedBinding(@Qualifier("notificationCreatedQueue") Queue notificationCreatedQueue, TopicExchange eventsExchange) {
+        return BindingBuilder.bind(notificationCreatedQueue).to(eventsExchange).with(Events.NOTIFICATION_CREATED);
     }
 }
