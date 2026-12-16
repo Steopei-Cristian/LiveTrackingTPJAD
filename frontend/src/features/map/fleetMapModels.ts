@@ -12,7 +12,6 @@ export function trucksFromPositions<T extends { id: string; plate: string; free:
       label: vehicle.plate,
       free: vehicle.free,
       position: position ?? { lat: vehicle.depotLat, lon: vehicle.depotLon },
-      heading: position?.heading ?? 0,
       stale: !position || position.stale,
     }
   })

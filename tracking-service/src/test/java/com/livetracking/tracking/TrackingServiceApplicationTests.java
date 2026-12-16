@@ -161,6 +161,21 @@ class TrackingServiceApplicationTests {
     }
 
     @Test
+    void leavesCorsHeadersToTheGateway() throws Exception {
+        // The gateway adds Access-Control-Allow-Origin; a second copy from here makes browsers reject the response.
+        var ride = java.util.UUID.randomUUID();
+        service.startRide(ride, java.util.UUID.randomUUID(), java.util.UUID.randomUUID(), java.time.Instant.now());
+        when(jwtDecoder.decode("dispatcher-token")).thenReturn(jwt(java.util.UUID.randomUUID(), "DISPATCHER"));
+
+        mvc.perform(get("/api/tracking/rides/{id}/track", ride)
+                        .header("Origin", "http://localhost:3000")
+                        .header("Authorization", "Bearer dispatcher-token"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .doesNotExist("Access-Control-Allow-Origin"));
+    }
+
+    @Test
     void dispatcherCanReadAnyTrackAndUnknownRideIs404() throws Exception {
         var ride = java.util.UUID.randomUUID();
         service.startRide(ride, java.util.UUID.randomUUID(), java.util.UUID.randomUUID(), java.time.Instant.now());

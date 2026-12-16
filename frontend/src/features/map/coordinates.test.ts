@@ -21,7 +21,8 @@ describe('map coordinates', () => {
     const trucks = trucksFromPositions(vehicles, new Map([
       ['v1', { vehicleId: 'v1', rideId: null, lat: 45, lon: 22, heading: 180, speedKmh: 0, recordedAt: 'now', receivedAt: 1, stale: true }],
     ]))
-    expect(trucks[0]).toMatchObject({ position: { lat: 45, lon: 22 }, heading: 180, stale: true })
+    expect(trucks[0]).toMatchObject({ position: { lat: 45, lon: 22 }, stale: true })
+    expect(trucks[0]).not.toHaveProperty('heading')
     expect(trucks[1]).toMatchObject({ position: { lat: 47, lon: 24 }, stale: true })
   })
 })

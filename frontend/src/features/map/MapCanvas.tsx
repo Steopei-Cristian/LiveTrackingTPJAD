@@ -9,7 +9,6 @@ export interface MapTruck {
   label: string
   free: boolean
   position: LatLon
-  heading?: number
   stale?: boolean
 }
 

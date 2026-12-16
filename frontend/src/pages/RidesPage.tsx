@@ -12,6 +12,7 @@ import type { AssignmentRequest, RideRequest, RideResponse, RideStatus } from '.
 import { useDrivers } from '../features/drivers/driversApi'
 import { AssignDialog } from '../features/rides/AssignDialog'
 import { RideFormDialog } from '../features/rides/RideFormDialog'
+import { RideViewDialog } from '../features/rides/RideViewDialog'
 import { RidesTable } from '../features/rides/RidesTable'
 import {
   useAssignRide,
@@ -38,6 +39,7 @@ export function RidesPage() {
   const [form, setForm] = useState<FormState>({ open: false })
   const [assigning, setAssigning] = useState<RideResponse | null>(null)
   const [toDelete, setToDelete] = useState<RideResponse | null>(null)
+  const [viewing, setViewing] = useState<RideResponse | null>(null)
 
   const editing = form.open ? form.ride : null
   const saveMutation = editing ? updateRide : createRide
@@ -113,6 +115,7 @@ export function RidesPage() {
           onEdit={openForm}
           onAssign={openAssign}
           onDelete={setToDelete}
+          onView={setViewing}
         />
       )}
 
@@ -134,6 +137,15 @@ export function RidesPage() {
         error={assignRide.error?.message ?? null}
         onAssign={assign}
         onClose={() => setAssigning(null)}
+      />
+
+      <RideViewDialog
+        ride={viewing}
+        details={viewing ? [
+          vehicles.data?.find((v) => v.id === viewing.vehicleId)?.plate,
+          drivers.data?.find((d) => d.id === viewing.driverId)?.name,
+        ].filter(Boolean).join(' · ') : undefined}
+        onClose={() => setViewing(null)}
       />
 
       <ConfirmDialog
