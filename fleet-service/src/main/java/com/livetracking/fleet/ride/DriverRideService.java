@@ -9,6 +9,7 @@ import com.livetracking.fleet.common.ForbiddenException;
 import com.livetracking.fleet.common.NotFoundException;
 import com.livetracking.fleet.driver.Driver;
 import com.livetracking.fleet.driver.DriverRepository;
+import com.livetracking.fleet.notification.NotificationService;
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
@@ -29,6 +30,7 @@ public class DriverRideService {
     private final DriverRepository driverRepository;
     private final RideRepository rideRepository;
     private final Availability availability;
+    private final NotificationService notificationService;
     private final ApplicationEventPublisher eventPublisher;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
@@ -37,12 +39,14 @@ public class DriverRideService {
             DriverRepository driverRepository,
             RideRepository rideRepository,
             Availability availability,
+            NotificationService notificationService,
             ApplicationEventPublisher eventPublisher,
             TransactionTemplate transactionTemplate,
             Clock clock) {
         this.driverRepository = driverRepository;
         this.rideRepository = rideRepository;
         this.availability = availability;
+        this.notificationService = notificationService;
         this.eventPublisher = eventPublisher;
         this.transactionTemplate = transactionTemplate;
         this.clock = clock;
@@ -98,6 +102,7 @@ public class DriverRideService {
 
         ride.start(clock.instant());
         rideRepository.saveAndFlush(ride);
+        notificationService.rideStarted(ride);
         eventPublisher.publishEvent(new RideStartedEvent(
                 ride.getId(),
                 ride.getVehicleId(),
@@ -121,6 +126,7 @@ public class DriverRideService {
         }
         ride.complete(clock.instant());
         rideRepository.save(ride);
+        notificationService.rideCompleted(ride);
     }
 
     private Driver requireDriver(UUID userId) {
