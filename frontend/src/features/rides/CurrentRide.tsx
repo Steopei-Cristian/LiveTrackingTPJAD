@@ -7,7 +7,11 @@ import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
 import { RideStatusChip } from '../../components/RideStatusChip'
 import { color } from '../../theme/tokens'
+import { KmScale } from '../../components/KmScale'
+import type { RideResponse } from '../../contracts/api'
 import { RideLiveMap } from '../live/RideLiveMap'
+import { useLivePositions } from '../live/useLivePositions'
+import { metresAlongRoute } from '../map/coordinates'
 import { MapCanvas } from '../map/MapCanvas'
 import { useCurrentRide, useStartRide } from './ridesApi'
 
@@ -68,6 +72,8 @@ export function CurrentRide() {
               </Box>
             </Box>
 
+            {ride.status === 'IN_PROGRESS' && <LiveProgress ride={ride} />}
+
             {ride.status === 'PLANNED' && (
               <Button
                 variant="contained"
@@ -113,6 +119,24 @@ function RouteStop({ kind, label, place }: { kind: 'start' | 'end'; label: strin
         <Typography variant="caption" component="p">{label}</Typography>
         <Typography sx={{ fontWeight: 600, fontSize: '1.0625rem', lineHeight: 1.3 }}>{place}</Typography>
       </Box>
+    </Box>
+  )
+}
+
+/** Where the truck is along the route, in the panel the driver reads first. */
+function LiveProgress({ ride }: { ride: RideResponse }) {
+  const positions = useLivePositions()
+  const position = ride.vehicleId ? positions.get(ride.vehicleId) : undefined
+  const totalKm = ride.distanceM / 1000
+  const doneKm = position ? metresAlongRoute(ride.route, position) / 1000 : 0
+  const minutesLeft = totalKm > 0 ? Math.max(0, Math.round((ride.durationS / 60) * (1 - doneKm / totalKm))) : 0
+  return (
+    <Box sx={{ pt: 2, borderTop: `1px solid ${color.hairline}` }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mb: 1.25 }}>
+        <Typography variant="subtitle2" component="h2">Progress</Typography>
+        <Typography variant="body2" color="text.secondary">about {minutesLeft} min left</Typography>
+      </Box>
+      <KmScale doneKm={doneKm} totalKm={totalKm} />
     </Box>
   )
 }

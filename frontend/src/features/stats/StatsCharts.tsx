@@ -21,11 +21,12 @@ export function StatsCharts({ perDay }: StatsChartsProps) {
   const noKm = perDay.every((day) => day.km === 0)
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
-      <Card>
+      <Card sx={{ position: 'relative' }}>
         <CardContent>
           <Typography variant="subtitle1" component="h2">
             Completed rides per day
           </Typography>
+          {noRides && <EmptyChart />}
           <BarChart
             height={260}
             xAxis={[{ scaleType: 'band', data: days, categoryGapRatio: 0.45 }]}
@@ -38,11 +39,12 @@ export function StatsCharts({ perDay }: StatsChartsProps) {
           />
         </CardContent>
       </Card>
-      <Card>
+      <Card sx={{ position: 'relative' }}>
         <CardContent>
           <Typography variant="subtitle1" component="h2">
             Kilometres per day
           </Typography>
+          {noKm && <EmptyChart />}
           <LineChart
             height={260}
             xAxis={[{ scaleType: 'point', data: days }]}
@@ -54,6 +56,32 @@ export function StatsCharts({ perDay }: StatsChartsProps) {
           />
         </CardContent>
       </Card>
+    </Box>
+  )
+}
+
+/** Said over the flat axes, so an empty period reads as "nothing yet" rather than a broken chart. */
+function EmptyChart() {
+  return (
+    <Box
+      sx={{
+        position: 'absolute',
+        left: '50%',
+        top: '50%',
+        transform: 'translate(-50%, -50%)',
+        px: 2,
+        py: 1,
+        borderRadius: '12px',
+        bgcolor: 'background.paper',
+        border: 1,
+        borderColor: 'divider',
+        textAlign: 'center',
+        zIndex: 1,
+        pointerEvents: 'none',
+      }}
+    >
+      <Typography variant="body2" sx={{ fontWeight: 600 }}>No completed rides in this period</Typography>
+      <Typography variant="caption" component="p">Pick a longer period or another driver.</Typography>
     </Box>
   )
 }

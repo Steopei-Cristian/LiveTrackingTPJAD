@@ -5,3 +5,8 @@ secrets/
 .vscode/
 *.iml
 .DS_Store
+
+# Impeccable working files (screenshots, decision sketches, question state)
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/questions/

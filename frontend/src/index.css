@@ -6,7 +6,7 @@ body,
 }
 
 /* Mapbox controls in the app's own language: rounded white tiles on a hairline, soft shadow. */
-.mapboxgl-ctrl-top-right {
+.mapboxgl-ctrl-bottom-right .mapboxgl-ctrl-group {
   margin: 12px;
 }
 

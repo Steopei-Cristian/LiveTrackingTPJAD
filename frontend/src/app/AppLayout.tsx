@@ -60,7 +60,19 @@ export function AppLayout() {
               Live Tracking
             </Typography>
           </Box>
-          <Box component="nav" aria-label="Main" sx={{ display: 'flex', gap: 0.5, overflowX: 'auto', minWidth: 0 }}>
+          <Box
+            component="nav"
+            aria-label="Main"
+            sx={{
+              display: 'flex',
+              gap: 0.5,
+              overflowX: 'auto',
+              minWidth: 0,
+              scrollbarWidth: 'none',
+              // On phones the nav scrolls; fade the cut edge so it reads as more, not as clipped.
+              maskImage: { xs: 'linear-gradient(to right, #000 80%, transparent)', sm: 'none' },
+            }}
+          >
             {session &&
               links[session.role].map((link) => (
                 <Button key={link.to} component={NavLink} to={link.to} sx={navLinkSx}>

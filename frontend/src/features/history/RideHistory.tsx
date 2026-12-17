@@ -10,6 +10,7 @@ import type { RideResponse } from '../../contracts/api'
 import { formatDateTime } from '../../lib/dates'
 import { plural } from '../../lib/plural'
 import { color } from '../../theme/tokens'
+import { DrivenPathKey } from '../../components/DrivenPathKey'
 import { RideTrackView } from './RideTrackView'
 
 interface RideHistoryProps {
@@ -79,10 +80,7 @@ export function RideHistory({ rides, loading, error, describe }: RideHistoryProp
           <>
             <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', mb: 1.5 }}>
               <Typography variant="h6" component="h2">{selected.origin.label} → {selected.destination.label}</Typography>
-              <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
-                <Box aria-hidden sx={{ width: 18, height: 4, borderRadius: '2px', bgcolor: '#0A9A78' }} />
-                <Typography variant="caption">Driven path</Typography>
-              </Box>
+              <DrivenPathKey />
             </Box>
             <Box sx={{ flex: 1, minHeight: 360, borderRadius: '12px', overflow: 'hidden', border: `1px solid ${color.hairline}` }}>
               <RideTrackView key={selected.id} ride={selected} height="100%" />

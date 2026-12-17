@@ -7,6 +7,7 @@ import DialogTitle from '@mui/material/DialogTitle'
 import Typography from '@mui/material/Typography'
 import { formatDateTime } from '../../lib/dates'
 import type { RideResponse } from '../../contracts/api'
+import { DrivenPathKey } from '../../components/DrivenPathKey'
 import { RideTrackView } from '../history/RideTrackView'
 
 interface RideViewDialogProps {
@@ -23,13 +24,16 @@ export function RideViewDialog({ ride, details, onClose }: RideViewDialogProps) 
     <Dialog open onClose={onClose} maxWidth="md" fullWidth>
       <DialogTitle>{ride.origin.label} → {ride.destination.label}</DialogTitle>
       <DialogContent>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 2, mb: 1.5 }}>
+        <Typography variant="body2" color="text.secondary">
           {[
             formatDateTime(ride.completedAt ?? ride.createdAt),
             `${(ride.distanceM / 1000).toFixed(1)} km`,
             details,
           ].filter(Boolean).join(' · ')}
         </Typography>
+        <DrivenPathKey />
+        </Box>
         <Box sx={{ borderRadius: '12px', overflow: 'hidden', border: 1, borderColor: 'divider' }}>
           <RideTrackView ride={ride} height={480} />
         </Box>

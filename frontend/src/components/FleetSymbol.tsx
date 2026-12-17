@@ -6,7 +6,7 @@ import type { FleetState } from './fleetState'
 const LABELS: Record<FleetState, string> = {
   free: 'Free',
   busy: 'On a ride',
-  stale: 'No recent position',
+  stale: 'No signal',
 }
 
 /**

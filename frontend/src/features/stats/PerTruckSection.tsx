@@ -52,7 +52,7 @@ export function PerTruckSection({ trucks }: PerTruckSectionProps) {
           <BarChart
             height={260}
             xAxis={[{ scaleType: 'band', data: trucks.map((truck) => truck.plate), categoryGapRatio: 0.45 }]}
-            series={[{ data: trucks.map((truck) => truck.km), label: 'Km', color: chartColors[0] }]}
+            series={[{ data: trucks.map((truck) => truck.km), label: 'Km', color: chartColors[1] }]}
             yAxis={[{ min: 0 }]}
             borderRadius={6}
             grid={{ horizontal: true }}

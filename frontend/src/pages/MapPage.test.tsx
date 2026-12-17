@@ -54,14 +54,14 @@ describe('MapPage', () => {
 
     expect(await screen.findByText('Depot → Client')).toBeInTheDocument()
     expect(screen.getByText('Driver: Dana Driver')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Unlock' }))
-    expect(screen.queryByRole('button', { name: 'Unlock' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Stop following' }))
+    expect(screen.queryByRole('button', { name: 'Stop following' })).not.toBeInTheDocument()
   })
 
   it('selects and locks the truck named by the vehicle parameter, then removes it', async () => {
     renderPage('/map?vehicle=v1')
 
-    expect(await screen.findByRole('button', { name: 'Unlock' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Stop following' })).toBeInTheDocument()
     expect(screen.getByText('Depot → Client')).toBeInTheDocument()
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/map$/))
   })
@@ -70,7 +70,7 @@ describe('MapPage', () => {
     renderPage('/map?vehicle=unknown')
 
     await screen.findByRole('button', { name: /CJ-01-TRK/ })
-    expect(screen.queryByRole('button', { name: 'Unlock' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Stop following' })).not.toBeInTheDocument()
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/map$/))
   })
 })

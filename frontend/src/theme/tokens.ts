@@ -27,6 +27,8 @@ export const color = {
   error: '#B4232F',
   errorSoft: '#FDECEE',
   stale: '#8B9BAA',
+  /** The path a truck actually drove; planned routes stay blue. */
+  driven: '#0A9A78',
 } as const
 
 export const radius = {
@@ -47,8 +49,8 @@ export const motion = {
 
 export const fontFamily = '"Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 
-/** Chart series colours, in order: blue for counts, deep teal for distance, then supporting hues. */
-export const chartColors = [color.blue, '#0A9A78', '#5B8FD6', '#7A8C9D'] as const
+/** Chart series colours, in order: blue for ride counts, the driven teal for distance driven, then supporting hues. */
+export const chartColors = [color.blue, color.driven, '#5B8FD6', '#7A8C9D'] as const
 
 export const shadow = {
   raised: '0 1px 2px rgba(14, 34, 51, 0.06), 0 4px 12px rgba(14, 34, 51, 0.06)',

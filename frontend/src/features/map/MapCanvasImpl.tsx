@@ -12,8 +12,6 @@ import { routeBounds, toMapCoordinate } from './coordinates'
 import 'mapbox-gl/dist/mapbox-gl.css'
 
 const FIT_PADDING = 56
-/** The driven path, distinct from the planned blue route. */
-const DRIVEN_COLOR = '#0A9A78'
 
 export default function MapCanvasImpl({
   trucks = [],
@@ -73,7 +71,7 @@ export default function MapCanvasImpl({
         onDragStart={onDragStart}
         style={{ width: '100%', height: '100%' }}
       >
-        <NavigationControl position="top-right" />
+        <NavigationControl position="bottom-right" />
         {lineData && (
           <Source id="ride-path" type="geojson" data={lineData}>
             <Layer
@@ -86,7 +84,7 @@ export default function MapCanvasImpl({
               id="ride-path-line"
               type="line"
               layout={{ 'line-join': 'round', 'line-cap': 'round' }}
-              paint={{ 'line-color': track.length > 1 ? DRIVEN_COLOR : color.blue, 'line-width': 5, 'line-emissive-strength': 1 }}
+              paint={{ 'line-color': track.length > 1 ? color.driven : color.blue, 'line-width': 5, 'line-emissive-strength': 1 }}
             />
           </Source>
         )}
@@ -113,7 +111,7 @@ function TruckMarker({ truck, selected, onSelect }: { truck: MapTruck; selected:
         component="button"
         type="button"
         aria-label={truck.label}
-        title={`${truck.label}${stale ? ' (no recent position)' : truck.free ? ' (free)' : ' (on a ride)'}`}
+        title={`${truck.label}${stale ? ' (no signal)' : truck.free ? ' (free)' : ' (on a ride)'}`}
         onClick={(event: MouseEvent) => { event.stopPropagation(); onSelect?.(truck.id) }}
         sx={{
           display: 'inline-flex',

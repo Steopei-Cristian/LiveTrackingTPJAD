@@ -1,6 +1,7 @@
 import Box from '@mui/material/Box'
 import type { ReactNode } from 'react'
 import { color, radius } from '../theme/tokens'
+import { FleetSymbol } from './FleetSymbol'
 
 /** A white sheet on a hairline that holds a table; scrolls sideways on narrow screens. */
 export function TableSheet({ children }: { children: ReactNode }) {
@@ -26,7 +27,7 @@ export function TableSheet({ children }: { children: ReactNode }) {
 export function AvailabilityCell({ free, children }: { free: boolean; children: ReactNode }) {
   return (
     <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, color: free ? color.blue700 : color.inkSecondary, fontWeight: 600 }}>
-      <Box component="span" aria-hidden sx={{ width: 10, height: 10, borderRadius: '50%', ...(free ? { border: `2px solid ${color.blue}` } : { background: `radial-gradient(circle, ${color.mint} 0 34%, ${color.blue} 36%)` }) }} />
+      <FleetSymbol state={free ? 'free' : 'busy'} size={10} title="" />
       {children}
     </Box>
   )

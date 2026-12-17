@@ -1,4 +1,4 @@
-import LockOpenRoundedIcon from '@mui/icons-material/LockOpenRounded'
+import GpsNotFixedRoundedIcon from '@mui/icons-material/GpsNotFixedRounded'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import CircularProgress from '@mui/material/CircularProgress'
@@ -73,6 +73,8 @@ function FleetMapContent() {
     ? (drivers.data ?? []).find((driver) => driver.id === selectedRide.driverId)
     : undefined
   const trucks = trucksFromPositions(rows, positions)
+  const activeRides = new Map((rides.data ?? []).filter((ride) => ride.status === 'IN_PROGRESS' && ride.vehicleId).map((ride) => [ride.vehicleId!, ride]))
+  const driverNames = new Map((drivers.data ?? []).map((driver) => [driver.id, driver.name]))
 
   if (vehicles.isLoading || summary.isLoading) {
     return <MapMessage><CircularProgress aria-label="Loading fleet" /></MapMessage>
@@ -135,7 +137,7 @@ function FleetMapContent() {
             {(['free', 'busy', 'stale'] as const).map((state) => (
               <Box key={state} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
                 <FleetSymbol state={state} size={10} title="" />
-                <Typography variant="caption">{state === 'free' ? 'Free' : state === 'busy' ? 'On ride' : 'No signal'}</Typography>
+                <Typography variant="caption">{STATE_WORDS[state]}</Typography>
               </Box>
             ))}
           </Box>
@@ -145,23 +147,38 @@ function FleetMapContent() {
             const position = positions.get(vehicle.id)
             const stale = !position || position.stale
             const state = fleetStateOf(vehicle.free, stale)
+            const ride = activeRides.get(vehicle.id)
+            const driverName = ride ? driverNames.get(ride.driverId ?? '') : undefined
             return (
               <ListItemButton
                 key={vehicle.id}
                 selected={vehicle.id === selectedId}
                 onClick={() => select(vehicle.id)}
-                sx={{ gap: 1.5, py: 1 }}
+                sx={{ gap: 1.5, py: 1, alignItems: 'flex-start' }}
               >
-                <FleetSymbol state={state} />
+                <Box sx={{ pt: 0.5 }}><FleetSymbol state={state} /></Box>
                 <Box sx={{ minWidth: 0, flex: 1 }}>
-                  <Typography sx={{ fontWeight: 600, fontSize: '0.9375rem' }}>{vehicle.plate}</Typography>
-                  <Typography variant="caption" component="p" noWrap>
-                    {vehicle.model}{stale ? ' · position stale' : ''}
-                  </Typography>
+                  <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 1 }}>
+                    <Typography sx={{ fontWeight: 600, fontSize: '0.9375rem' }}>{vehicle.plate}</Typography>
+                    <Typography variant="caption" sx={{ fontWeight: 600, color: state === 'free' ? color.blue700 : state === 'busy' ? color.ink : color.inkMuted }}>
+                      {STATE_WORDS[state]}
+                    </Typography>
+                  </Box>
+                  {ride ? (
+                    <>
+                      <Typography variant="caption" component="p" noWrap>
+                        {[driverName, `${ride.origin.label} → ${ride.destination.label}`].filter(Boolean).join(' · ')}
+                      </Typography>
+                      <Box sx={{ mt: 0.75 }}>
+                        <KmScale compact doneKm={position ? metresAlongRoute(ride.route, position) / 1000 : 0} totalKm={ride.distanceM / 1000} />
+                      </Box>
+                    </>
+                  ) : (
+                    <Typography variant="caption" component="p" noWrap>
+                      {vehicle.model}{stale ? ' · no signal' : ''}
+                    </Typography>
+                  )}
                 </Box>
-                <Typography variant="caption" sx={{ fontWeight: 600, color: vehicle.free ? color.blue700 : color.inkSecondary }}>
-                  {vehicle.free ? 'Free' : 'Busy'}
-                </Typography>
               </ListItemButton>
             )
           })}
@@ -195,7 +212,7 @@ function FleetMapContent() {
                 <Typography variant="body2" color="text.secondary">{selectedVehicle.model}</Typography>
               </Box>
               {cameraLocked && (
-                <Button size="small" variant="outlined" startIcon={<LockOpenRoundedIcon />} onClick={() => setCameraLocked(false)}>Unlock</Button>
+                <Button size="small" variant="outlined" startIcon={<GpsNotFixedRoundedIcon />} onClick={() => setCameraLocked(false)}>Stop following</Button>
               )}
             </Box>
             {selectedRide ? (
@@ -219,6 +236,9 @@ function FleetMapContent() {
     </Box>
   )
 }
+
+/** One word per legend state, used by the key and every row. */
+const STATE_WORDS = { free: 'Free', busy: 'On a ride', stale: 'No signal' } as const
 
 function MapMessage({ children }: { children: ReactNode }) {
   return (
