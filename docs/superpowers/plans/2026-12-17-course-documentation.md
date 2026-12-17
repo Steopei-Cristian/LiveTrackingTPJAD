@@ -39,6 +39,8 @@
 
 ### Task 1: Build wiring for doc checks and generation
 
+> As built: TypeDoc does not support TypeScript 7 (the frontend's compiler), so it runs from its own package `tools/typedoc` (TypeDoc 0.28 + TypeScript 6) with `frontend/typedoc.json`; `npm --prefix tools/typedoc run docs` replaces `npm --prefix frontend run docs` below. The E2E destination is Piața Mihai Viteazu, because Mapbox does not find "Iulius Mall Cluj".
+
 **Files:**
 - Modify: `pom.xml`: add `maven-javadoc-plugin` under `<build><plugins>`.
 - Modify: `frontend/package.json`: add the `typedoc` devDependency and a script `"docs": "typedoc"`.
