@@ -1,6 +1,9 @@
 package com.livetracking.contracts.internal;
 
-/** Service-to-service endpoints. The gateway never routes /internal/**. */
+/**
+ * Service-to-service endpoints. The gateway never routes /internal/**. Each constant is served by one service and
+ * called over plain HTTP by another service on the Docker network.
+ */
 public final class InternalPaths {
     /** auth-service: POST creates a login, DELETE /{id} removes it. */
     public static final String USERS = "/internal/users";
@@ -11,5 +14,6 @@ public final class InternalPaths {
     /** tracking-service: POST measures the driven length of the given rides from their GPS points. */
     public static final String RIDES_DRIVEN_DISTANCE = "/internal/rides/driven-distance";
 
+    /** Not instantiable: this class only holds constants. */
     private InternalPaths() {}
 }

@@ -29,12 +29,34 @@ import org.springframework.security.web.server.ServerAuthenticationEntryPoint;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 import reactor.core.publisher.Mono;
 
+/**
+ * Reactive security of the gateway. The gateway is a resource server: it verifies the RS256 JWT issued by auth-service
+ * with the public key (the private key never leaves auth-service) and answers 401 with an {@link ErrorResponse} body
+ * when the token is missing or invalid. Only the login, the health check, WebSocket handshakes and CORS preflight
+ * requests are public. The gateway does not check roles; each downstream service does.
+ */
 @Configuration
 @EnableWebFluxSecurity
 public class SecurityConfig {
 
+    /** The body of every 401 response, the same error shape all services use. */
     private static final ErrorResponse UNAUTHORIZED_BODY = new ErrorResponse(401, "Log in to continue.");
 
+    /** Creates the configuration class; Spring instantiates it, it holds no state. */
+    public SecurityConfig() {}
+
+    /**
+     * Builds the filter chain: CSRF, HTTP Basic and form login are off (the API is stateless and token based), CORS
+     * follows the gateway's globalcors settings, OPTIONS requests and {@code /api/auth/login}, {@code /actuator/health}
+     * and {@code /ws/**} are public, everything else requires a valid JWT.
+     * The WebSocket handshake is public because browsers cannot send an Authorization header on it; tracking-service
+     * authenticates the STOMP CONNECT frame itself.
+     *
+     * @param http                 the reactive security builder provided by Spring
+     * @param objectMapper         serialises the 401 error body
+     * @param globalCorsProperties the allowed origins, methods and headers read from {@code spring.cloud.gateway.globalcors}
+     * @return the configured filter chain
+     */
     @Bean
     public SecurityWebFilterChain securityWebFilterChain(
             ServerHttpSecurity http, ObjectMapper objectMapper, GlobalCorsProperties globalCorsProperties) {
@@ -57,6 +79,14 @@ public class SecurityConfig {
                 .build();
     }
 
+    /**
+     * Creates the decoder that verifies a token's RS256 signature with auth-service's public key. Skipped when another
+     * decoder bean exists (tests supply their own).
+     *
+     * @param publicKeyLocation location of the X.509 PEM public key, from {@code jwt.public-key-location} (JWT_PUBLIC_KEY)
+     * @return the decoder used by the resource server
+     * @throws IOException if the key file cannot be read
+     */
     @Bean
     @ConditionalOnMissingBean
     public ReactiveJwtDecoder reactiveJwtDecoder(@Value("${jwt.public-key-location}") Resource publicKeyLocation)
@@ -68,6 +98,12 @@ public class SecurityConfig {
         return NimbusReactiveJwtDecoder.withPublicKey(publicKey).build();
     }
 
+    /**
+     * Builds the handler that answers an unauthenticated request with 401 and the standard JSON error body.
+     *
+     * @param objectMapper serialises {@link ErrorResponse}; if it fails, a hand-written equivalent body is sent
+     * @return the entry point used for missing and invalid tokens
+     */
     private ServerAuthenticationEntryPoint unauthorizedEntryPoint(ObjectMapper objectMapper) {
         byte[] payload;
         try {
