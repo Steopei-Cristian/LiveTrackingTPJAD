@@ -17,22 +17,50 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+/**
+ * HTTP client for the internal endpoints of tracking-service, which owns the GPS positions.
+ *
+ * <p>fleet-service asks it which trucks are nearest to a point (ride suggestions) and how far rides were actually
+ * driven (statistics). Its base URL comes from {@code services.tracking-url}; the endpoints are internal and
+ * unauthenticated, and the gateway never routes them.
+ */
 @Component
 public class TrackingClient {
 
+    /** Message of every {@link UpstreamException} raised when tracking-service fails or cannot be reached. */
     private static final String TRACKING_UNREACHABLE = "The tracking service could not be reached.";
+
+    /** Response type of the nearest-vehicles call, needed because of generic erasure. */
     private static final ParameterizedTypeReference<List<NearestVehicleResponse>> NEAREST_LIST =
             new ParameterizedTypeReference<>() {};
+
+    /** Response type of the driven-distance call, needed because of generic erasure. */
     private static final ParameterizedTypeReference<List<DrivenDistanceResponse>> DRIVEN_LIST =
             new ParameterizedTypeReference<>() {};
 
+    /** HTTP client bound to the tracking-service base URL. */
     private final RestClient restClient;
 
+    /**
+     * Builds the client against tracking-service.
+     *
+     * @param builder Spring's {@link RestClient.Builder}; a base URL is applied to it
+     * @param trackingUrl base URL of tracking-service, from {@code services.tracking-url}; must be non-blank
+     */
     public TrackingClient(RestClient.Builder builder, @Value("${services.tracking-url}") String trackingUrl) {
         this.restClient = builder.baseUrl(trackingUrl).build();
     }
 
-    /** Orders the given trucks by distance from the point; trucks with no known position come last. */
+    /**
+     * Orders the given trucks by distance from a point; trucks with no known position come last.
+     *
+     * @param lat latitude of the reference point in degrees
+     * @param lon longitude of the reference point in degrees
+     * @param vehicleIds ids of the trucks to order; must not be null
+     * @return the trucks nearest first, each with its distance in metres (null when its position is unknown)
+     * @throws UpstreamException when tracking-service answers 5xx, is unreachable, or returns no body (mapped to
+     *     HTTP 502)
+     */
     public List<NearestVehicleResponse> nearest(double lat, double lon, List<UUID> vehicleIds) {
         try {
             List<NearestVehicleResponse> response = restClient
@@ -53,7 +81,15 @@ public class TrackingClient {
         }
     }
 
-    /** Metres driven per ride id; rides with fewer than two recorded points are missing from the map. */
+    /**
+     * Asks for the distance actually driven on each ride, measured from the recorded GPS points.
+     *
+     * @param rideIds ids of the rides to measure; must not be null; an empty list returns an empty map without a
+     *     remote call
+     * @return metres driven per ride id; rides with fewer than two recorded points are missing from the map
+     * @throws UpstreamException when tracking-service answers 5xx, is unreachable, or returns no body (mapped to
+     *     HTTP 502)
+     */
     public Map<UUID, Double> drivenDistances(List<UUID> rideIds) {
         if (rideIds.isEmpty()) {
             return Map.of();

@@ -26,9 +26,33 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 
+/**
+ * Security of fleet-service: stateless JWT resource server with role-based access to the {@code /api} endpoints.
+ *
+ * <p>Tokens are issued by auth-service and verified here with its RSA public key (property
+ * {@code jwt.public-key-location}, environment variable {@code JWT_PUBLIC_KEY}). The role comes from the token's
+ * role claim. Access rules, first match wins: {@code /internal/**} and {@code /actuator/health} are open (the
+ * gateway never routes them); {@code GET /api/rides/current}, {@code GET /api/rides/history},
+ * {@code POST /api/rides/{id}/start} and {@code GET /api/stats/me} need {@code DRIVER}; vehicles, drivers, fleet
+ * summary, all other rides endpoints, {@code /api/stats} and notifications need {@code DISPATCHER}; any other
+ * {@code /api/**} path needs only authentication; everything else is denied. Failures return the JSON
+ * {@link ErrorResponse}: 401 when not logged in, 403 when the role is wrong.
+ */
 @Configuration
 public class SecurityConfig {
 
+    /** Creates the configuration; Spring instantiates it. */
+    public SecurityConfig() {}
+
+    /**
+     * Defines the HTTP security rules.
+     *
+     * @param http Spring Security's builder for the filter chain
+     * @param jwtAuthenticationConverter converter that maps the JWT role claim to granted authorities
+     * @param objectMapper Jackson mapper used to write the JSON error bodies
+     * @return the configured filter chain, with CSRF and sessions disabled
+     * @throws Exception when Spring Security fails to build the chain
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
@@ -74,6 +98,11 @@ public class SecurityConfig {
                 .build();
     }
 
+    /**
+     * Maps the role claim of the JWT to a Spring authority named {@code ROLE_<role>}.
+     *
+     * @return the converter used when authenticating bearer tokens
+     */
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();
@@ -85,6 +114,14 @@ public class SecurityConfig {
         return converter;
     }
 
+    /**
+     * Creates the decoder that verifies JWT signatures with auth-service's public key; skipped when another
+     * decoder bean exists (tests).
+     *
+     * @param publicKeyLocation location of the X.509 PEM public key, from {@code jwt.public-key-location}
+     * @return a decoder that validates tokens signed by auth-service
+     * @throws IOException when the key resource cannot be read
+     */
     @Bean
     @ConditionalOnMissingBean
     public JwtDecoder jwtDecoder(@Value("${jwt.public-key-location}") Resource publicKeyLocation) throws IOException {
