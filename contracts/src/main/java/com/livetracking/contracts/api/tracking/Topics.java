@@ -10,12 +10,19 @@ public final class Topics {
     /** Ride notifications. DISPATCHER only. */
     public static final String NOTIFICATIONS = "/topic/notifications";
 
+    /** Common beginning of the per-driver destinations. */
     private static final String DRIVER_PREFIX = "/topic/drivers/";
 
-    /** One driver's truck while on a ride. Only that DRIVER may subscribe. */
+    /**
+     * Builds the destination of one driver's truck while on a ride. Only that DRIVER may subscribe to it.
+     *
+     * @param driverUserId the auth user id of the driver (not the fleet driver id); must not be null
+     * @return the destination, for example {@code /topic/drivers/<id>}
+     */
     public static String driver(UUID driverUserId) {
         return DRIVER_PREFIX + driverUserId;
     }
 
+    /** Not instantiable: this class only holds constants and a factory method. */
     private Topics() {}
 }
