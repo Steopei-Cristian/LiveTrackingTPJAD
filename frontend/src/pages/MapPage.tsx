@@ -21,6 +21,13 @@ import { useLiveConnection } from '../features/live/useLiveConnection'
 import { useLivePositions } from '../features/live/useLivePositions'
 import { color, motion, radius, shadow } from '../theme/tokens'
 
+/**
+ * Dispatcher live map: fleet counters, the truck list with progress, and a Mapbox map with live
+ * truck markers. Reuses the app's React Query client, or creates a private one when rendered
+ * without a provider.
+ *
+ * @returns The map page.
+ */
 export function MapPage() {
   const inheritedClient = useContext(QueryClientContext)
   const [fallbackClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }))
@@ -28,6 +35,10 @@ export function MapPage() {
   return <FleetMapContent />
 }
 
+/**
+ * Page body. Combines the REST data (vehicles, drivers, summary, rides) with live positions from
+ * the WebSocket. A notification can deep-link here with `?vehicle=<id>` to select and follow a truck.
+ */
 function FleetMapContent() {
   const vehicles = useMapVehicles()
   const drivers = useMapDrivers()
@@ -240,6 +251,7 @@ function FleetMapContent() {
 /** One word per legend state, used by the key and every row. */
 const STATE_WORDS = { free: 'Free', busy: 'On a ride', stale: 'No signal' } as const
 
+/** Titled placeholder shown while the fleet loads or when loading failed. */
 function MapMessage({ children }: { children: ReactNode }) {
   return (
     <Box sx={{ p: 3 }}>

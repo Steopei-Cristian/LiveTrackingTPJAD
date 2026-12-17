@@ -11,21 +11,36 @@ import { useState } from 'react'
 import { PointPickerMap } from '../../components/PointPickerMap'
 import type { LatLon, VehicleRequest, VehicleResponse } from '../../contracts/api'
 
+/** Props of {@link VehicleFormDialog}. */
 interface VehicleFormDialogProps {
+  /** Whether the dialog is shown. */
   open: boolean
+  /** The vehicle to edit, or null to add a new one. */
   vehicle: VehicleResponse | null
+  /** True while the save request runs; disables the Save button. */
   saving: boolean
+  /** Message of a failed save, shown above the fields; null for none. */
   error: string | null
+  /** Called with the trimmed plate and model and the picked depot when the form is saved. */
   onSave: (request: VehicleRequest) => void
+  /** Called on Cancel, Escape or a click on the backdrop. */
   onClose: () => void
 }
 
+/**
+ * Dialog to add or edit a vehicle: plate, model and a depot picked by clicking the map. Save is
+ * enabled once all three are set.
+ *
+ * @param props - See `VehicleFormDialogProps`.
+ * @returns The dialog, or nothing while closed.
+ */
 export function VehicleFormDialog(props: VehicleFormDialogProps) {
   // Remount the form each time the dialog opens so it starts from the selected vehicle.
   if (!props.open) return null
   return <VehicleForm key={props.vehicle?.id ?? 'new'} {...props} />
 }
 
+/** The form body; mounted only while the dialog is open so its state resets on each open. */
 function VehicleForm({ vehicle, saving, error, onSave, onClose }: VehicleFormDialogProps) {
   const [plate, setPlate] = useState(vehicle?.plate ?? '')
   const [model, setModel] = useState(vehicle?.model ?? '')

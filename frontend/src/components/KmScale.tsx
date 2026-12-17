@@ -2,8 +2,11 @@ import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { color, motion } from '../theme/tokens'
 
+/** Props of {@link KmScale}. */
 interface KmScaleProps {
+  /** Distance driven so far in kilometres; clamped to the scale. */
   doneKm: number
+  /** Planned length of the ride in kilometres; the full width of the scale. */
   totalKm: number
   /** A slim bar with no labels, for list rows. */
   compact?: boolean
@@ -15,11 +18,15 @@ function segmentKm(totalKm: number): number {
   return steps.find((step) => totalKm / step <= 6) ?? 100
 }
 
+/** Formats a tick label: whole numbers as is, otherwise one decimal (two below 1 km). */
 const formatKm = (km: number) => (Number.isInteger(km) ? String(km) : km.toFixed(km < 1 ? 2 : 1))
 
 /**
  * Distance progress drawn as an atlas scale bar: a hairline-framed bar of alternating ink and paper
  * kilometre segments, with the driven part laid over it in blue.
+ *
+ * @param props - See `KmScaleProps`.
+ * @returns The scale element, exposed to assistive technology as a progress bar.
  */
 export function KmScale({ doneKm, totalKm, compact = false }: KmScaleProps) {
   const share = totalKm > 0 ? Math.min(1, Math.max(0, doneKm / totalKm)) : 0

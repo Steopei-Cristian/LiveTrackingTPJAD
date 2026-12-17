@@ -1,24 +1,40 @@
 import type { Role } from '../contracts/api'
 
+/** localStorage key holding the JWT. */
 const KEY = 'livetracking.token'
 
+/** The signed-in user, decoded from the stored JWT. */
 export interface Session {
+  /** The raw JWT, sent as the bearer token. */
   token: string
+  /** Id of the auth user (the JWT `sub` claim). */
   userId: string
+  /** Role claim of the token. */
   role: Role
-  /** epoch seconds */
+  /** Expiry time of the token (the `exp` claim), in epoch seconds. */
   expiresAt: number
 }
 
+/**
+ * Stores the JWT from a successful login so later requests and page reloads stay signed in.
+ *
+ * @param token - The JWT returned by the login endpoint.
+ */
 export function saveToken(token: string): void {
   localStorage.setItem(KEY, token)
 }
 
+/** Removes the stored token, which signs the user out. */
 export function clearSession(): void {
   localStorage.removeItem(KEY)
 }
 
-/** The current login, or null when there is no token, it is malformed, or it has expired. */
+/**
+ * Reads the current login from the stored token. The signature is not verified here; the backend
+ * does that on every request.
+ *
+ * @returns The session, or null when there is no token, it is malformed, or it has expired.
+ */
 export function getSession(): Session | null {
   const token = localStorage.getItem(KEY)
   if (!token) return null
@@ -31,6 +47,7 @@ export function getSession(): Session | null {
   return { token, userId: sub, role, expiresAt: exp }
 }
 
+/** Decodes the JWT payload (base64url JSON) into its claims, or null when it is not valid. */
 function decodePayload(token: string): Record<string, unknown> | null {
   const part = token.split('.')[1]
   if (!part) return null

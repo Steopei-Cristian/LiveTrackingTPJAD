@@ -13,12 +13,19 @@ import { AppLayout } from './AppLayout'
 import { RequireRole } from './RequireRole'
 import { homeFor, paths } from './paths'
 
+/** Catch-all route: sends an unknown URL to the user's home page, or to login when signed out. */
 function Fallback() {
   const session = getSession()
   return <Navigate to={session ? homeFor(session.role) : paths.login} replace />
 }
 
-/** Every route of the app. Pages are replaced in place by the track that owns them. */
+/**
+ * Every route of the app. `/login` is public; dispatcher pages and driver pages sit under
+ * {@link RequireRole} guards inside the shared {@link AppLayout}; any other URL falls back to the
+ * user's home page.
+ *
+ * @returns The route tree.
+ */
 export function AppRouter() {
   return (
     <Routes>

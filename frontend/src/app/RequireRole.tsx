@@ -3,7 +3,14 @@ import { getSession } from '../auth/session'
 import type { Role } from '../contracts/api'
 import { homeFor, paths } from './paths'
 
-/** Renders the nested routes for one role. Anyone else is sent to the login page or their own home. */
+/**
+ * Route guard that renders the nested routes for one role. A signed-out visitor is sent to the login
+ * page and a user with the other role to their own home page.
+ *
+ * @param props - Component props.
+ * @param props.role - The only role allowed to see the nested routes.
+ * @returns The nested routes, or a redirect.
+ */
 export function RequireRole({ role }: { role: Role }) {
   const session = getSession()
   if (!session) return <Navigate to={paths.login} replace />

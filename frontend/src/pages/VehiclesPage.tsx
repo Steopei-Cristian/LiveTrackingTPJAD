@@ -17,8 +17,16 @@ import {
   useVehicles,
 } from '../features/vehicles/vehiclesApi'
 
+/** State of the add/edit dialog: closed, or open for a new vehicle (`null`) or for editing one. */
 type FormState = { open: false } | { open: true; vehicle: VehicleResponse | null }
 
+/**
+ * Dispatcher page that lists the fleet's vehicles and lets the dispatcher add, edit and delete
+ * them. Mutations refresh the list through the invalidating hooks in `vehiclesApi`; deleting asks
+ * for confirmation. Errors from the API are shown inline.
+ *
+ * @returns The page element.
+ */
 export function VehiclesPage() {
   const vehicles = useVehicles()
   const createVehicle = useCreateVehicle()

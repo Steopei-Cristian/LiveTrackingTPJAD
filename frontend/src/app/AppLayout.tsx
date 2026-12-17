@@ -12,6 +12,7 @@ import { NotificationBell } from '../features/notifications/NotificationBell'
 import { color, motion, radius } from '../theme/tokens'
 import { paths } from './paths'
 
+/** Navigation entries per role, in display order. */
 const links: Record<Role, { to: string; label: string }[]> = {
   DISPATCHER: [
     { to: paths.dashboard, label: 'Dashboard' },
@@ -27,8 +28,10 @@ const links: Record<Role, { to: string; label: string }[]> = {
   ],
 }
 
+/** Human-readable role names for the badge in the top bar. */
 const ROLE_LABELS: Record<Role, string> = { DISPATCHER: 'Dispatcher', DRIVER: 'Driver' }
 
+/** Style shared by the nav buttons; `.active` marks the current route (set by NavLink). */
 const navLinkSx = {
   px: 1.75,
   height: 36,
@@ -39,7 +42,13 @@ const navLinkSx = {
   '&.active': { color: color.blue700, backgroundColor: color.blue50 },
 }
 
-/** Top bar with the signed-in role's navigation; the page renders below it and fills the rest. */
+/**
+ * Layout route: a top bar with the signed-in role's navigation, a role badge, the notification bell
+ * (dispatchers only) and a log-out button. The matched page renders below it through `<Outlet />`
+ * and fills the remaining height. Log out clears the stored token and returns to the login page.
+ *
+ * @returns The app shell element.
+ */
 export function AppLayout() {
   const navigate = useNavigate()
   const location = useLocation()

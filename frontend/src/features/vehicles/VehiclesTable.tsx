@@ -7,12 +7,23 @@ import TableRow from '@mui/material/TableRow'
 import { AvailabilityCell, EmptyRow } from '../../components/TableSheet'
 import type { VehicleResponse } from '../../contracts/api'
 
+/** Props of {@link VehiclesTable}. */
 interface VehiclesTableProps {
+  /** Vehicles to list, one row each. */
   vehicles: VehicleResponse[]
+  /** Called with the vehicle whose Edit button was pressed. */
   onEdit: (vehicle: VehicleResponse) => void
+  /** Called with the vehicle whose Delete button was pressed. */
   onDelete: (vehicle: VehicleResponse) => void
 }
 
+/**
+ * Table of vehicles with their model, depot, availability and Edit/Delete actions; shows a hint
+ * row when the list is empty.
+ *
+ * @param props - See `VehiclesTableProps`.
+ * @returns The table element.
+ */
 export function VehiclesTable({ vehicles, onEdit, onDelete }: VehiclesTableProps) {
   return (
     <Table size="small">

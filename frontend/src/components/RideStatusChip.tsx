@@ -2,12 +2,14 @@ import Box from '@mui/material/Box'
 import type { RideStatus } from '../contracts/api'
 import { color, radius } from '../theme/tokens'
 
+/** Display text per status. */
 const RIDE_STATUS_LABELS: Record<RideStatus, string> = {
   PLANNED: 'Planned',
   IN_PROGRESS: 'In progress',
   COMPLETED: 'Completed',
 }
 
+/** Chip colours and the status dot style per status. */
 const LOOK: Record<RideStatus, { bg: string; fg: string; dot: object }> = {
   PLANNED: { bg: color.sunken, fg: color.inkSecondary, dot: { border: `2px solid ${color.inkMuted}` } },
   IN_PROGRESS: {
@@ -18,7 +20,13 @@ const LOOK: Record<RideStatus, { bg: string; fg: string; dot: object }> = {
   COMPLETED: { bg: color.successSoft, fg: color.success, dot: { backgroundColor: color.success } },
 }
 
-/** Ride status as a legend chip: a symbol plus the label, so it never relies on colour alone. */
+/**
+ * Ride status as a legend chip: a symbol plus the label, so it never relies on colour alone.
+ *
+ * @param props - Component props.
+ * @param props.status - The ride's status.
+ * @returns The chip element.
+ */
 export function RideStatusChip({ status }: { status: RideStatus }) {
   const look = LOOK[status]
   return (
