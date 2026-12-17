@@ -18,10 +18,13 @@ interface PerDriverTableProps {
 
 export function PerDriverTable({ drivers, onSelect }: PerDriverTableProps) {
   return (
-    <Card variant="outlined">
-      <CardContent>
+    <Card>
+      <CardContent sx={{ pb: 1 }}>
         <Typography variant="subtitle1" component="h2">
           Drivers
+        </Typography>
+        <Typography variant="caption" component="p" sx={{ mb: 1 }}>
+          Select a driver to see only their rides.
         </Typography>
         <Table size="small">
           <TableHead>
@@ -34,7 +37,7 @@ export function PerDriverTable({ drivers, onSelect }: PerDriverTableProps) {
           <TableBody>
             {drivers.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={3}>No completed rides in this period.</TableCell>
+                <TableCell colSpan={3} sx={{ color: 'text.secondary' }}>No completed rides in this period.</TableCell>
               </TableRow>
             ) : (
               drivers.map((driver) => (
@@ -48,7 +51,7 @@ export function PerDriverTable({ drivers, onSelect }: PerDriverTableProps) {
                   }}
                   sx={{ cursor: 'pointer' }}
                 >
-                  <TableCell>{driver.name}</TableCell>
+                  <TableCell sx={{ fontWeight: 600, color: 'primary.dark' }}>{driver.name}</TableCell>
                   <TableCell align="right">{driver.rides}</TableCell>
                   <TableCell align="right">{driver.km.toFixed(1)}</TableCell>
                 </TableRow>

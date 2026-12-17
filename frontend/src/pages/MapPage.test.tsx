@@ -48,7 +48,7 @@ describe('MapPage', () => {
   it('shows fleet summary and lets the dispatcher select, inspect, and unlock a truck', async () => {
     renderPage()
     const truck = await screen.findByRole('button', { name: /CJ-01-TRK/ })
-    expect(screen.getByText('Vehicles 0/1 free')).toBeInTheDocument()
+    expect(screen.getByText('Vehicles free').previousSibling).toHaveTextContent('0/1')
 
     fireEvent.click(truck)
 

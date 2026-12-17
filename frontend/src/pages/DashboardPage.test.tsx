@@ -22,6 +22,11 @@ const stats: StatsResponse = {
   perDriver: [{ driverId: 'd1', name: 'Andrei Pop', rides: 7, km: 260.3 }],
 }
 
+const drivers = [
+  { id: 'd1', userId: 'u1', name: 'Andrei Pop', phone: '', licenceNo: 'CJ1', free: true },
+  { id: 'd2', userId: 'u2', name: 'Maria Ionescu', phone: '', licenceNo: 'CJ2', free: true },
+]
+
 let respond: (url: URL) => StatsResponse
 
 function statsRequests(): URL[] {
@@ -46,7 +51,10 @@ beforeEach(() => {
   respond = () => stats
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (input: RequestInfo | URL) => Response.json(respond(new URL(String(input))))),
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL(String(input))
+      return Response.json(url.pathname === '/api/drivers' ? drivers : respond(url))
+    }),
   )
 })
 
@@ -96,17 +104,22 @@ describe('DashboardPage', () => {
     expect(within(screen.getByRole('cell', { name: 'CJ-01-TRK' }).closest('tr')!).getByText('217.0')).toBeInTheDocument()
   })
 
-  it('filters to a clicked driver and the chip clears the filter', async () => {
+  it('filters to a clicked driver and the driver menu switches or clears the filter', async () => {
     const user = userEvent.setup()
     renderPage()
 
     await user.click(await screen.findByRole('cell', { name: 'Andrei Pop' }))
 
     await vi.waitFor(() => expect(lastStatsRequest().searchParams.get('driverId')).toBe('d1'))
-    expect(screen.getByText('Andrei Pop')).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Driver' })).toHaveTextContent('Andrei Pop')
     expect(screen.queryByRole('columnheader', { name: 'Plate' })).not.toBeInTheDocument()
 
-    await user.click(within(screen.getByText('Andrei Pop').closest('.MuiChip-root') as HTMLElement).getByTestId('CancelIcon'))
+    await user.click(screen.getByRole('combobox', { name: 'Driver' }))
+    await user.click(await screen.findByRole('option', { name: 'Maria Ionescu' }))
+    await vi.waitFor(() => expect(lastStatsRequest().searchParams.get('driverId')).toBe('d2'))
+
+    await user.click(screen.getByRole('combobox', { name: 'Driver' }))
+    await user.click(await screen.findByRole('option', { name: 'All drivers' }))
 
     await vi.waitFor(() => expect(lastStatsRequest().searchParams.has('driverId')).toBe(false))
     expect(await screen.findByRole('cell', { name: 'Andrei Pop' })).toBeInTheDocument()

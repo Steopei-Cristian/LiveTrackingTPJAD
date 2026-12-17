@@ -1,20 +1,17 @@
+import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
 import CircularProgress from '@mui/material/CircularProgress'
-import Stack from '@mui/material/Stack'
+import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
-import type { RideStatus } from '../../contracts/api'
+import { RideStatusChip } from '../../components/RideStatusChip'
+import { color } from '../../theme/tokens'
 import { RideLiveMap } from '../live/RideLiveMap'
+import { MapCanvas } from '../map/MapCanvas'
 import { useCurrentRide, useStartRide } from './ridesApi'
 
-const STATUS_LABELS: Record<RideStatus, string> = {
-  PLANNED: 'Planned',
-  IN_PROGRESS: 'In progress',
-  COMPLETED: 'Completed',
-}
-
+/** The driver's one job right now: where to go, how far, and the single action that moves it on. */
 export function CurrentRide() {
   const currentRide = useCurrentRide()
   const startRide = useStartRide()
@@ -22,54 +19,100 @@ export function CurrentRide() {
   const ride = currentRide.data
 
   return (
-    <Box sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
-      <Typography variant="h5" component="h1">
-        Current ride
-      </Typography>
+    <Box
+      sx={{
+        height: '100%',
+        minHeight: 560,
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', md: '360px minmax(0, 1fr)' },
+        gridTemplateRows: { xs: 'auto minmax(360px, 1fr)', md: '1fr' },
+        gap: 2,
+        p: 2,
+      }}
+    >
+      <Paper variant="outlined" sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 2, minHeight: 0, overflow: 'auto' }}>
+        <Typography variant="h5" component="h1">
+          Current ride
+        </Typography>
 
-      {currentRide.isPending ? (
-        <CircularProgress />
-      ) : currentRide.error ? (
-        <Alert severity="error">{currentRide.error.message}</Alert>
-      ) : !ride ? (
-        <Typography color="text.secondary">No ride assigned.</Typography>
-      ) : (
-        <>
-          {startRide.error && <Alert severity="error">{startRide.error.message}</Alert>}
-
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            spacing={2}
-            sx={{ alignItems: { sm: 'center' }, justifyContent: 'space-between' }}
-          >
-            <Stack spacing={0.5}>
-              <Typography variant="subtitle1">
-                {ride.origin.label} → {ride.destination.label}
-              </Typography>
-              <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-                <Chip size="small" label={STATUS_LABELS[ride.status]} />
-                <Typography variant="body2" color="text.secondary">
-                  {(ride.distanceM / 1000).toFixed(1)} km
-                </Typography>
-              </Stack>
-            </Stack>
+        {currentRide.isPending ? (
+          <CircularProgress aria-label="Loading current ride" />
+        ) : currentRide.error ? (
+          <Alert severity="error">{currentRide.error.message}</Alert>
+        ) : !ride ? (
+          <Box sx={{ py: 2 }}>
+            <Typography sx={{ fontWeight: 600 }}>No ride assigned.</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+              When the dispatcher assigns you a ride, its route appears here.
+            </Typography>
+          </Box>
+        ) : (
+          <>
+            {startRide.error && <Alert severity="error">{startRide.error.message}</Alert>}
+            <Box>
+              <RideStatusChip status={ride.status} />
+            </Box>
+            <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0, position: 'relative' }} aria-label="Route">
+              <Box aria-hidden sx={{ position: 'absolute', left: 6, top: 18, bottom: 18, borderLeft: `2px dotted ${color.hairlineStrong}` }} />
+              <RouteStop kind="start" label="From" place={ride.origin.label} />
+              <RouteStop kind="end" label="To" place={ride.destination.label} />
+            </Box>
+            <Box sx={{ display: 'flex', gap: 3, pt: 2, borderTop: `1px solid ${color.hairline}` }}>
+              <Box>
+                <Typography variant="caption" component="p">Distance</Typography>
+                <Typography sx={{ fontWeight: 700, fontSize: '1.25rem' }}>{(ride.distanceM / 1000).toFixed(1)} km</Typography>
+              </Box>
+              <Box>
+                <Typography variant="caption" component="p">Planned time</Typography>
+                <Typography sx={{ fontWeight: 700, fontSize: '1.25rem' }}>{Math.max(1, Math.round(ride.durationS / 60))} min</Typography>
+              </Box>
+            </Box>
 
             {ride.status === 'PLANNED' && (
               <Button
                 variant="contained"
+                size="large"
+                startIcon={<PlayArrowRoundedIcon />}
                 onClick={() => startRide.mutate(ride.id)}
                 disabled={startRide.isPending}
+                sx={{ mt: 'auto' }}
               >
                 Start ride
               </Button>
             )}
-          </Stack>
+          </>
+        )}
+      </Paper>
 
-          <Box sx={{ flex: 1, minHeight: 300 }}>
-            <RideLiveMap ride={ride} />
-          </Box>
-        </>
-      )}
+      <Box sx={{ minHeight: 360, borderRadius: '16px', overflow: 'hidden', border: `1px solid ${color.hairline}`, bgcolor: 'background.paper' }}>
+        {ride ? (
+          <RideLiveMap ride={ride} />
+        ) : (
+          <MapCanvas height="100%" />
+        )}
+      </Box>
+    </Box>
+  )
+}
+
+function RouteStop({ kind, label, place }: { kind: 'start' | 'end'; label: string; place: string }) {
+  return (
+    <Box component="li" sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', py: 0.75, position: 'relative' }}>
+      <Box
+        aria-hidden
+        sx={{
+          width: 14,
+          height: 14,
+          mt: 0.5,
+          flexShrink: 0,
+          borderRadius: '50%',
+          ...(kind === 'start' ? { border: `3px solid ${color.blue}`, bgcolor: color.paper } : { bgcolor: color.ink, boxShadow: `0 0 0 3px ${color.paper}` }),
+        }}
+      />
+      <Box sx={{ minWidth: 0 }}>
+        <Typography variant="caption" component="p">{label}</Typography>
+        <Typography sx={{ fontWeight: 600, fontSize: '1.0625rem', lineHeight: 1.3 }}>{place}</Typography>
+      </Box>
     </Box>
   )
 }

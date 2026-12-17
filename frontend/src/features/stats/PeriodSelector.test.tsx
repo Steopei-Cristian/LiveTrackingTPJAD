@@ -12,9 +12,9 @@ describe('PeriodSelector', () => {
     await user.click(screen.getByRole('button', { name: 'Custom range' }))
     expect(onChange).not.toHaveBeenCalled()
 
-    await user.type(screen.getByRole('group', { name: 'From' }), '12012026')
+    await user.type(screen.getByRole('group', { name: 'From' }), '01122026')
     expect(onChange).not.toHaveBeenCalled()
-    await user.type(screen.getByRole('group', { name: 'To' }), '12052026')
+    await user.type(screen.getByRole('group', { name: 'To' }), '05122026')
 
     expect(onChange).toHaveBeenLastCalledWith({ kind: 'CUSTOM', from: '2026-12-01', to: '2026-12-05' })
   })
@@ -25,8 +25,8 @@ describe('PeriodSelector', () => {
     render(<PeriodSelector value={{ kind: 'LAST_7' }} onChange={onChange} />)
 
     await user.click(screen.getByRole('button', { name: 'Custom range' }))
-    await user.type(screen.getByRole('group', { name: 'From' }), '12102026')
-    await user.type(screen.getByRole('group', { name: 'To' }), '12052026')
+    await user.type(screen.getByRole('group', { name: 'From' }), '10122026')
+    await user.type(screen.getByRole('group', { name: 'To' }), '05122026')
 
     expect(onChange).not.toHaveBeenCalled()
   })

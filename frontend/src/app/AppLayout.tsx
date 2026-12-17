@@ -1,12 +1,15 @@
+import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
 import AppBar from '@mui/material/AppBar'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Toolbar from '@mui/material/Toolbar'
 import Typography from '@mui/material/Typography'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { clearSession, getSession } from '../auth/session'
+import { FleetSymbol } from '../components/FleetSymbol'
 import type { Role } from '../contracts/api'
 import { NotificationBell } from '../features/notifications/NotificationBell'
+import { color, motion, radius } from '../theme/tokens'
 import { paths } from './paths'
 
 const links: Record<Role, { to: string; label: string }[]> = {
@@ -24,9 +27,22 @@ const links: Record<Role, { to: string; label: string }[]> = {
   ],
 }
 
+const ROLE_LABELS: Record<Role, string> = { DISPATCHER: 'Dispatcher', DRIVER: 'Driver' }
+
+const navLinkSx = {
+  px: 1.75,
+  height: 36,
+  color: color.inkSecondary,
+  fontWeight: 600,
+  whiteSpace: 'nowrap',
+  '&:hover': { color: color.ink, backgroundColor: color.sunken },
+  '&.active': { color: color.blue700, backgroundColor: color.blue50 },
+}
+
 /** Top bar with the signed-in role's navigation; the page renders below it and fills the rest. */
 export function AppLayout() {
   const navigate = useNavigate()
+  const location = useLocation()
   const session = getSession()
 
   const logOut = () => {
@@ -37,24 +53,57 @@ export function AppLayout() {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <AppBar position="static">
-        <Toolbar sx={{ gap: 1 }}>
-          <Typography variant="h6" sx={{ mr: 2 }}>
-            Live Tracking
-          </Typography>
-          {session &&
-            links[session.role].map((link) => (
-              <Button key={link.to} component={NavLink} to={link.to} color="inherit">
-                {link.label}
-              </Button>
-            ))}
+        <Toolbar sx={{ gap: 0.5, minHeight: { xs: 60 }, px: { xs: 2, md: 3 } }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mr: { xs: 1, md: 3 } }}>
+            <FleetSymbol state="busy" size={18} title="" />
+            <Typography component="span" sx={{ display: { xs: 'none', sm: 'inline' }, fontWeight: 700, fontSize: '1.0625rem', letterSpacing: '-0.01em', whiteSpace: 'nowrap' }}>
+              Live Tracking
+            </Typography>
+          </Box>
+          <Box component="nav" aria-label="Main" sx={{ display: 'flex', gap: 0.5, overflowX: 'auto', minWidth: 0 }}>
+            {session &&
+              links[session.role].map((link) => (
+                <Button key={link.to} component={NavLink} to={link.to} sx={navLinkSx}>
+                  {link.label}
+                </Button>
+              ))}
+          </Box>
           <Box sx={{ flexGrow: 1 }} />
+          {session && (
+            <Typography
+              component="span"
+              sx={{
+                display: { xs: 'none', md: 'inline-flex' },
+                px: 1.25,
+                height: 26,
+                alignItems: 'center',
+                borderRadius: `${radius.pill}px`,
+                border: `1px solid ${color.hairline}`,
+                color: color.inkSecondary,
+                fontSize: '0.75rem',
+                fontWeight: 600,
+                mr: 0.5,
+              }}
+            >
+              {ROLE_LABELS[session.role]}
+            </Typography>
+          )}
           {session?.role === 'DISPATCHER' && <NotificationBell />}
-          <Button color="inherit" onClick={logOut}>
-            Log out
+          <Button
+            onClick={logOut}
+            aria-label="Log out"
+            startIcon={<LogoutRoundedIcon />}
+            sx={{ color: color.inkSecondary, ml: 0.5, minWidth: 0, whiteSpace: 'nowrap', '& .MuiButton-startIcon': { mr: { xs: 0, sm: 1 } } }}
+          >
+            <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Log out</Box>
           </Button>
         </Toolbar>
       </AppBar>
-      <Box component="main" sx={{ flex: 1, minHeight: 0, overflow: 'auto' }}>
+      <Box
+        component="main"
+        key={location.pathname}
+        sx={{ flex: 1, minHeight: 0, overflow: 'auto', animation: `lt-rise ${motion.slow}ms ${motion.ease}` }}
+      >
         <Outlet />
       </Box>
     </Box>

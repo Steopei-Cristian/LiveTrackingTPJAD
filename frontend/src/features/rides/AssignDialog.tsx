@@ -19,6 +19,7 @@ import type {
   SuggestedVehicleResponse,
   VehicleResponse,
 } from '../../contracts/api'
+import { FleetSymbol } from '../../components/FleetSymbol'
 import { useSuggestedVehicles } from './ridesApi'
 
 const MAX_SUGGESTIONS = 3
@@ -54,10 +55,10 @@ function AssignForm({
   const canSave = vehicleId !== '' && driverId !== '' && !saving
 
   return (
-    <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
+    <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>Assign truck and driver</DialogTitle>
       <DialogContent>
-        <Stack spacing={2} sx={{ pt: 1 }}>
+        <Stack spacing={2.5} sx={{ pt: 1 }}>
           {error && <Alert severity="error">{error}</Alert>}
           <SuggestedTrucks rideId={ride.id} selectedId={vehicleId} onSelect={setVehicleId} />
           <TextField
@@ -117,9 +118,12 @@ function SuggestedTrucks({
 
   return (
     <Stack spacing={1}>
-      <Typography id="suggested-trucks-title" variant="subtitle2">
-        Suggested trucks
-      </Typography>
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
+        <Typography id="suggested-trucks-title" variant="subtitle2">
+          Suggested trucks
+        </Typography>
+        <Typography variant="caption">free, nearest to the start</Typography>
+      </Stack>
       {suggestions.isPending ? (
         <Typography variant="body2" color="text.secondary">
           Finding nearby trucks…
@@ -131,14 +135,19 @@ function SuggestedTrucks({
           No free trucks.
         </Typography>
       ) : (
-        <List dense disablePadding aria-labelledby="suggested-trucks-title">
+        <List dense disablePadding aria-labelledby="suggested-trucks-title" sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, p: 0.5, border: 1, borderColor: 'divider', borderRadius: '12px' }}>
           {suggestions.data.slice(0, MAX_SUGGESTIONS).map((s) => (
             <ListItemButton
               key={s.vehicleId}
               selected={s.vehicleId === selectedId}
               onClick={() => onSelect(s.vehicleId)}
+              sx={{ gap: 1.5, py: 1 }}
             >
-              <ListItemText primary={s.plate} secondary={formatDistance(s)} />
+              <FleetSymbol state="free" title="" />
+              <ListItemText primary={s.plate} slotProps={{ primary: { sx: { fontWeight: 600 } } }} />
+              <Typography variant="body2" color="text.secondary" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                {formatDistance(s)}
+              </Typography>
             </ListItemButton>
           ))}
         </List>

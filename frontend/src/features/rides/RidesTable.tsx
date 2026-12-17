@@ -4,13 +4,9 @@ import TableBody from '@mui/material/TableBody'
 import TableCell from '@mui/material/TableCell'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
-import type { DriverResponse, RideResponse, RideStatus, VehicleResponse } from '../../contracts/api'
-
-const STATUS_LABELS: Record<RideStatus, string> = {
-  PLANNED: 'Planned',
-  IN_PROGRESS: 'In progress',
-  COMPLETED: 'Completed',
-}
+import { EmptyRow } from '../../components/TableSheet'
+import { RideStatusChip } from '../../components/RideStatusChip'
+import type { DriverResponse, RideResponse, VehicleResponse } from '../../contracts/api'
 
 interface RidesTableProps {
   rides: RideResponse[]
@@ -33,7 +29,7 @@ export function RidesTable({ rides, vehicles, drivers, onEdit, onAssign, onDelet
         <TableRow>
           <TableCell>Origin</TableCell>
           <TableCell>Destination</TableCell>
-          <TableCell>Distance (km)</TableCell>
+          <TableCell align="right">Distance (km)</TableCell>
           <TableCell>Status</TableCell>
           <TableCell>Truck</TableCell>
           <TableCell>Driver</TableCell>
@@ -42,9 +38,7 @@ export function RidesTable({ rides, vehicles, drivers, onEdit, onAssign, onDelet
       </TableHead>
       <TableBody>
         {rides.length === 0 ? (
-          <TableRow>
-            <TableCell colSpan={7}>No rides yet.</TableCell>
-          </TableRow>
+          <EmptyRow colSpan={7} title="No rides yet." hint="Create one with New ride, then assign a truck and a driver." />
         ) : (
           rides.map((ride) => (
             <TableRow
@@ -53,13 +47,13 @@ export function RidesTable({ rides, vehicles, drivers, onEdit, onAssign, onDelet
               onClick={ride.status === 'COMPLETED' ? () => onView(ride) : undefined}
               sx={ride.status === 'COMPLETED' ? { cursor: 'pointer' } : undefined}
             >
-              <TableCell>{ride.origin.label}</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{ride.origin.label}</TableCell>
               <TableCell>{ride.destination.label}</TableCell>
-              <TableCell>{(ride.distanceM / 1000).toFixed(1)}</TableCell>
-              <TableCell>{STATUS_LABELS[ride.status]}</TableCell>
+              <TableCell align="right">{(ride.distanceM / 1000).toFixed(1)}</TableCell>
+              <TableCell><RideStatusChip status={ride.status} /></TableCell>
               <TableCell>{ride.vehicleId ? (vehiclePlates.get(ride.vehicleId) ?? '—') : '—'}</TableCell>
               <TableCell>{ride.driverId ? (driverNames.get(ride.driverId) ?? '—') : '—'}</TableCell>
-              <TableCell align="right">
+              <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
                 {ride.status === 'COMPLETED' && (
                   <Button size="small" onClick={(event) => { event.stopPropagation(); onView(ride) }}>
                     View

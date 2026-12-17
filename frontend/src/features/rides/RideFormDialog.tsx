@@ -46,7 +46,7 @@ function RideForm({ ride, saving, error, onSave, onClose }: RideFormDialogProps)
     <Dialog open onClose={onClose} maxWidth="md" fullWidth>
       <DialogTitle>{ride ? 'Edit ride' : 'New ride'}</DialogTitle>
       <DialogContent>
-        <Stepper activeStep={step === 'places' ? 0 : 1} sx={{ mb: 2.5 }}>
+        <Stepper activeStep={step === 'places' ? 0 : 1} sx={{ mb: 3, maxWidth: 360 }}>
           <Step><StepLabel>Places</StepLabel></Step>
           <Step><StepLabel>Preview</StepLabel></Step>
         </Stepper>
@@ -99,7 +99,7 @@ function RoutePreviewStep({ origin, destination, serverError, saving, onBack, on
     <>
       <Stack spacing={1.5}>
         {serverError && <Alert severity="error">{serverError}</Alert>}
-        <Typography variant="subtitle1">
+        <Typography variant="subtitle1" component="p">
           {origin.label} → {destination.label}
         </Typography>
         {preview.data && (
@@ -108,7 +108,7 @@ function RoutePreviewStep({ origin, destination, serverError, saving, onBack, on
           </Typography>
         )}
         {preview.error && <Alert severity="error">{preview.error.message}</Alert>}
-        <Box sx={{ height: PREVIEW_HEIGHT, display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: 'action.hover', borderRadius: 1 }}>
+        <Box sx={{ height: PREVIEW_HEIGHT, display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: 'background.default', border: 1, borderColor: 'divider', borderRadius: '12px', overflow: 'hidden' }}>
           {preview.isPending ? (
             <CircularProgress aria-label="Loading route" />
           ) : preview.data ? (

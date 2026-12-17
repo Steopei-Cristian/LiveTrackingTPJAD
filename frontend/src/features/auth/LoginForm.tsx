@@ -9,6 +9,8 @@ import { type FormEvent, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ApiError } from '../../api/http'
 import { homeFor } from '../../app/paths'
+import { FleetSymbol } from '../../components/FleetSymbol'
+import { motion, shadow } from '../../theme/tokens'
 import { login } from './authApi'
 
 export function LoginForm() {
@@ -50,39 +52,53 @@ export function LoginForm() {
         alignItems: 'center',
         justifyContent: 'center',
         p: 2,
+        bgcolor: 'background.default',
       }}
     >
-      <Paper sx={{ width: '100%', maxWidth: 400, p: 4 }} elevation={2}>
-        <Stack component="form" noValidate onSubmit={handleSubmit} spacing={2.5}>
-          <Typography variant="h5" component="h1">
-            Log in
+      <Box sx={{ width: '100%', maxWidth: 400, animation: `lt-pop ${motion.slow}ms ${motion.ease}` }}>
+        <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', justifyContent: 'center', mb: 3 }}>
+          <FleetSymbol state="busy" size={22} title="" />
+          <Typography component="span" sx={{ fontWeight: 700, fontSize: '1.25rem', letterSpacing: '-0.01em' }}>
+            Live Tracking
           </Typography>
-          {error && <Alert severity="error">{error}</Alert>}
-          <TextField
-            id="login-email"
-            label="Email"
-            type="email"
-            autoComplete="email"
-            fullWidth
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            disabled={submitting}
-          />
-          <TextField
-            id="login-password"
-            label="Password"
-            type="password"
-            autoComplete="current-password"
-            fullWidth
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            disabled={submitting}
-          />
-          <Button type="submit" variant="contained" size="large" disabled={submitting}>
-            Log in
-          </Button>
         </Stack>
-      </Paper>
+        <Paper variant="outlined" sx={{ p: 4, boxShadow: shadow.raised }}>
+          <Stack component="form" noValidate onSubmit={handleSubmit} spacing={2.5}>
+            <Box>
+              <Typography variant="h5" component="h1">
+                Log in
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                Follow the fleet around Cluj-Napoca live.
+              </Typography>
+            </Box>
+            {error && <Alert severity="error">{error}</Alert>}
+            <TextField
+              id="login-email"
+              label="Email"
+              type="email"
+              autoComplete="email"
+              fullWidth
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={submitting}
+            />
+            <TextField
+              id="login-password"
+              label="Password"
+              type="password"
+              autoComplete="current-password"
+              fullWidth
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              disabled={submitting}
+            />
+            <Button type="submit" variant="contained" size="large" disabled={submitting}>
+              {submitting ? 'Logging in…' : 'Log in'}
+            </Button>
+          </Stack>
+        </Paper>
+      </Box>
     </Box>
   )
 }

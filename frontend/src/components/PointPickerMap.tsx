@@ -28,7 +28,7 @@ export function PointPickerMap({ value, onChange, height = 260 }: PointPickerMap
   }, [lat, lon])
 
   return (
-    <Box sx={{ width: '100%', height, borderRadius: 1, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
+    <Box sx={{ width: '100%', height, borderRadius: '12px', overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
       <Map
         ref={mapRef}
         mapboxAccessToken={config.mapboxToken}
@@ -43,7 +43,7 @@ export function PointPickerMap({ value, onChange, height = 260 }: PointPickerMap
       >
         {value && (
           <Marker longitude={value.lon} latitude={value.lat} anchor="bottom">
-            <PlaceIcon color="error" fontSize="large" />
+            <PlaceIcon color="primary" fontSize="large" sx={{ filter: 'drop-shadow(0 2px 3px rgba(14, 34, 51, 0.3))' }} />
           </Marker>
         )}
       </Map>

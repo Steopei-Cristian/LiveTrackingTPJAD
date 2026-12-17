@@ -1,11 +1,12 @@
+import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import CircularProgress from '@mui/material/CircularProgress'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { Page, PageHeader } from '../components/PageHeader'
+import { TableSheet } from '../components/TableSheet'
+import { plural } from '../lib/plural'
 import type { DriverCreateRequest, DriverResponse, DriverUpdateRequest } from '../contracts/api'
 import { DriverFormDialog } from '../features/drivers/DriverFormDialog'
 import { DriversTable } from '../features/drivers/DriversTable'
@@ -49,15 +50,16 @@ export function DriversPage() {
   }
 
   return (
-    <Box sx={{ p: 3 }}>
-      <Stack direction="row" sx={{ mb: 2, alignItems: 'center', justifyContent: 'space-between' }}>
-        <Typography variant="h5" component="h1">
-          Drivers
-        </Typography>
-        <Button variant="contained" onClick={() => openForm(null)}>
-          Add driver
-        </Button>
-      </Stack>
+    <Page>
+      <PageHeader
+        title="Drivers"
+        subtitle={drivers.data ? `${plural(drivers.data.length, 'driver')} · ${drivers.data.filter((d) => d.free).length} free` : 'Drivers and their logins'}
+        actions={
+          <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={() => openForm(null)}>
+            Add driver
+          </Button>
+        }
+      />
 
       {deleteDriver.error && (
         <Alert severity="error" sx={{ mb: 2 }}>
@@ -66,11 +68,13 @@ export function DriversPage() {
       )}
 
       {drivers.isPending ? (
-        <CircularProgress />
+        <CircularProgress aria-label="Loading" />
       ) : drivers.error ? (
         <Alert severity="error">{drivers.error.message}</Alert>
       ) : (
-        <DriversTable drivers={drivers.data} onEdit={openForm} onDelete={setToDelete} />
+        <TableSheet>
+          <DriversTable drivers={drivers.data} onEdit={openForm} onDelete={setToDelete} />
+        </TableSheet>
       )}
 
       <DriverFormDialog
@@ -91,6 +95,6 @@ export function DriversPage() {
         onConfirm={confirmDelete}
         onCancel={() => setToDelete(null)}
       />
-    </Box>
+    </Page>
   )
 }
