@@ -10,3 +10,6 @@ secrets/
 .impeccable/review/
 .impeccable/mocks/
 .impeccable/questions/
+
+# Tooling dependencies
+tools/typedoc/node_modules/

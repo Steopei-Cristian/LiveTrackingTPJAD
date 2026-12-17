@@ -1,0 +1,13 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "LiveTracking frontend",
+  "entryPointStrategy": "expand",
+  "entryPoints": ["src"],
+  "exclude": ["src/**/*.test.*", "src/test/**", "src/main.tsx", "src/vite-env.d.ts"],
+  "tsconfig": "tsconfig.app.json",
+  "out": "../docs/api/frontend",
+  "readme": "none",
+  "excludePrivate": false,
+  "validation": { "notDocumented": true, "invalidLink": true, "notExported": false },
+  "treatWarningsAsErrors": true
+}
