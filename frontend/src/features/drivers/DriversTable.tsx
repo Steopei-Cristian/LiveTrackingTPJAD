@@ -4,6 +4,7 @@ import TableBody from '@mui/material/TableBody'
 import TableCell from '@mui/material/TableCell'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
+import { AvailabilityCell, EmptyRow } from '../../components/TableSheet'
 import type { DriverResponse } from '../../contracts/api'
 
 interface DriversTableProps {
@@ -26,16 +27,14 @@ export function DriversTable({ drivers, onEdit, onDelete }: DriversTableProps) {
       </TableHead>
       <TableBody>
         {drivers.length === 0 ? (
-          <TableRow>
-            <TableCell colSpan={5}>No drivers yet.</TableCell>
-          </TableRow>
+          <EmptyRow colSpan={5} title="No drivers yet." hint="Add a driver to give them a login." />
         ) : (
           drivers.map((driver) => (
             <TableRow key={driver.id}>
-              <TableCell>{driver.name}</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{driver.name}</TableCell>
               <TableCell>{driver.phone}</TableCell>
               <TableCell>{driver.licenceNo}</TableCell>
-              <TableCell>{driver.free ? 'Free' : 'On a ride'}</TableCell>
+              <TableCell><AvailabilityCell free={driver.free}>{driver.free ? 'Free' : 'On a ride'}</AvailabilityCell></TableCell>
               <TableCell align="right">
                 <Button size="small" onClick={() => onEdit(driver)}>
                   Edit

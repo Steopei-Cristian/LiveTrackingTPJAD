@@ -1,14 +1,14 @@
+import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import CircularProgress from '@mui/material/CircularProgress'
-import Stack from '@mui/material/Stack'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
-import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { Page, PageHeader } from '../components/PageHeader'
+import { TableSheet } from '../components/TableSheet'
 import type { AssignmentRequest, RideRequest, RideResponse, RideStatus } from '../contracts/api'
 import { useDrivers } from '../features/drivers/driversApi'
 import { AssignDialog } from '../features/rides/AssignDialog'
@@ -92,20 +92,22 @@ export function RidesPage() {
   }
 
   return (
-    <Box sx={{ p: 3 }}>
-      <Stack direction="row" sx={{ mb: 2, alignItems: 'center', justifyContent: 'space-between' }}>
-        <Typography variant="h5" component="h1">
-          Rides
-        </Typography>
-        <Button variant="contained" onClick={() => openForm(null)}>
-          New ride
-        </Button>
-      </Stack>
+    <Page>
+      <PageHeader
+        title="Rides"
+        subtitle={allRides.data ? rideSummary(allRides.data) : 'Plan, assign and follow rides'}
+        actions={
+          <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={() => openForm(null)}>
+            New ride
+          </Button>
+        }
+      />
 
       <ToggleButtonGroup
         size="small"
         exclusive
         value={filter}
+        aria-label="Ride status"
         onChange={(_e, next: Filter | null) => {
           if (next) setFilter(next)
         }}
@@ -124,10 +126,11 @@ export function RidesPage() {
       )}
 
       {rides.isPending ? (
-        <CircularProgress />
+        <CircularProgress aria-label="Loading rides" />
       ) : rides.error ? (
         <Alert severity="error">{rides.error.message}</Alert>
       ) : (
+        <TableSheet>
         <RidesTable
           rides={rides.data}
           vehicles={vehicles.data ?? []}
@@ -137,6 +140,7 @@ export function RidesPage() {
           onDelete={setToDelete}
           onView={setViewing}
         />
+        </TableSheet>
       )}
 
       <RideFormDialog
@@ -176,6 +180,11 @@ export function RidesPage() {
         onConfirm={confirmDelete}
         onCancel={() => setToDelete(null)}
       />
-    </Box>
+    </Page>
   )
+}
+
+function rideSummary(rides: RideResponse[]): string {
+  const count = (status: RideStatus) => rides.filter((ride) => ride.status === status).length
+  return `${count('PLANNED')} planned · ${count('IN_PROGRESS')} in progress · ${count('COMPLETED')} completed`
 }

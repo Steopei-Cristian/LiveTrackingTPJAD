@@ -4,6 +4,7 @@ import TableBody from '@mui/material/TableBody'
 import TableCell from '@mui/material/TableCell'
 import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
+import { AvailabilityCell, EmptyRow } from '../../components/TableSheet'
 import type { VehicleResponse } from '../../contracts/api'
 
 interface VehiclesTableProps {
@@ -26,18 +27,16 @@ export function VehiclesTable({ vehicles, onEdit, onDelete }: VehiclesTableProps
       </TableHead>
       <TableBody>
         {vehicles.length === 0 ? (
-          <TableRow>
-            <TableCell colSpan={5}>No vehicles yet.</TableCell>
-          </TableRow>
+          <EmptyRow colSpan={5} title="No vehicles yet." hint="Add the first truck to see it on the map." />
         ) : (
           vehicles.map((vehicle) => (
             <TableRow key={vehicle.id}>
-              <TableCell>{vehicle.plate}</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{vehicle.plate}</TableCell>
               <TableCell>{vehicle.model}</TableCell>
-              <TableCell>
+              <TableCell sx={{ color: 'text.secondary' }}>
                 {vehicle.depotLat.toFixed(4)}, {vehicle.depotLon.toFixed(4)}
               </TableCell>
-              <TableCell>{vehicle.free ? 'Free' : 'On a ride'}</TableCell>
+              <TableCell><AvailabilityCell free={vehicle.free}>{vehicle.free ? 'Free' : 'On a ride'}</AvailabilityCell></TableCell>
               <TableCell align="right">
                 <Button size="small" onClick={() => onEdit(vehicle)}>
                   Edit

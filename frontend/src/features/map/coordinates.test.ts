@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { routeBounds, toMapCoordinate, trackCoordinates } from './coordinates'
+import { metresAlongRoute, routeBounds, toMapCoordinate, trackCoordinates } from './coordinates'
 import { trucksFromPositions } from './fleetMapModels'
 
 describe('map coordinates', () => {
@@ -24,5 +24,22 @@ describe('map coordinates', () => {
     expect(trucks[0]).toMatchObject({ position: { lat: 45, lon: 22 }, stale: true })
     expect(trucks[0]).not.toHaveProperty('heading')
     expect(trucks[1]).toMatchObject({ position: { lat: 47, lon: 24 }, stale: true })
+  })
+})
+
+describe('metresAlongRoute', () => {
+  const route = [
+    { lat: 46.77, lon: 23.6 },
+    { lat: 46.78, lon: 23.6 },
+    { lat: 46.79, lon: 23.6 },
+  ]
+
+  it('is zero at the start and the full length at the end', () => {
+    expect(metresAlongRoute(route, route[0])).toBe(0)
+    expect(metresAlongRoute(route, route[2])).toBeCloseTo(2224, -1)
+  })
+
+  it('uses the nearest route point', () => {
+    expect(metresAlongRoute(route, { lat: 46.7801, lon: 23.6001 })).toBeCloseTo(1112, -1)
   })
 })

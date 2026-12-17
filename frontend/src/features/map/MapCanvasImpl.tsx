@@ -1,15 +1,17 @@
-import LocalShippingIcon from '@mui/icons-material/LocalShipping'
 import Box from '@mui/material/Box'
-import { useEffect, useMemo, useRef } from 'react'
+import { type MouseEvent, useEffect, useMemo, useRef } from 'react'
 import Map, { Layer, Marker, NavigationControl, Source, type MapRef } from 'react-map-gl/mapbox'
+import { FleetSymbol } from '../../components/FleetSymbol'
+import { fleetStateOf } from '../../components/fleetState'
 import { config } from '../../config'
+import { color, motion, radius, shadow } from '../../theme/tokens'
 import type { MapCanvasProps, MapTruck } from './MapCanvas'
 import { MAP_STYLE } from './mapStyle'
 import { RouteEndpoints } from './RouteEndpoints'
 import { routeBounds, toMapCoordinate } from './coordinates'
 import 'mapbox-gl/dist/mapbox-gl.css'
 
-const FIT_PADDING = 48
+const FIT_PADDING = 56
 
 export default function MapCanvasImpl({
   trucks = [],
@@ -58,7 +60,7 @@ export default function MapCanvasImpl({
   const start = allLinePoints.length > 1 ? allLinePoints[0] : undefined
   const end = allLinePoints.length > 1 ? allLinePoints[allLinePoints.length - 1] : undefined
   return (
-    <Box sx={{ height, minHeight: 240, position: 'relative', overflow: 'hidden', borderRadius: 1 }}>
+    <Box sx={{ height, minHeight: 240, position: 'relative', overflow: 'hidden', borderRadius: 'inherit' }}>
       <Map
         ref={mapRef}
         mapboxAccessToken={config.mapboxToken}
@@ -69,20 +71,20 @@ export default function MapCanvasImpl({
         onDragStart={onDragStart}
         style={{ width: '100%', height: '100%' }}
       >
-        <NavigationControl position="top-right" />
+        <NavigationControl position="bottom-right" />
         {lineData && (
           <Source id="ride-path" type="geojson" data={lineData}>
             <Layer
               id="ride-path-casing"
               type="line"
               layout={{ 'line-join': 'round', 'line-cap': 'round' }}
-              paint={{ 'line-color': '#ffffff', 'line-width': 8, 'line-emissive-strength': 1 }}
+              paint={{ 'line-color': '#ffffff', 'line-width': 9, 'line-emissive-strength': 1 }}
             />
             <Layer
               id="ride-path-line"
               type="line"
               layout={{ 'line-join': 'round', 'line-cap': 'round' }}
-              paint={{ 'line-color': track.length > 1 ? '#7b1fa2' : '#1976d2', 'line-width': 5, 'line-emissive-strength': 1 }}
+              paint={{ 'line-color': track.length > 1 ? color.driven : color.blue, 'line-width': 5, 'line-emissive-strength': 1 }}
             />
           </Source>
         )}
@@ -102,18 +104,46 @@ export default function MapCanvasImpl({
 
 function TruckMarker({ truck, selected, onSelect }: { truck: MapTruck; selected: boolean; onSelect?: (vehicleId: string) => void }) {
   const stale = truck.stale ?? false
-  const color = stale ? '#757575' : truck.free ? '#2e7d32' : '#d32f2f'
+  const state = fleetStateOf(truck.free, stale)
   return (
-    <Marker longitude={truck.position.lon} latitude={truck.position.lat} anchor="center">
-      <button
+    <Marker longitude={truck.position.lon} latitude={truck.position.lat} anchor="center" style={{ zIndex: selected ? 2 : 1 }}>
+      <Box
+        component="button"
         type="button"
         aria-label={truck.label}
-        title={`${truck.label}${stale ? ' (no recent position)' : truck.free ? ' (free)' : ' (on a ride)'}`}
-        onClick={(event) => { event.stopPropagation(); onSelect?.(truck.id) }}
-        style={{ border: selected ? '2px solid #111' : '1px solid white', borderRadius: 18, padding: 5, background: color, color: 'white', cursor: 'pointer', display: 'flex', opacity: stale ? 0.65 : 1 }}
+        title={`${truck.label}${stale ? ' (no signal)' : truck.free ? ' (free)' : ' (on a ride)'}`}
+        onClick={(event: MouseEvent) => { event.stopPropagation(); onSelect?.(truck.id) }}
+        sx={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          height: 28,
+          px: '6px',
+          border: `${selected ? 2 : 1}px solid ${selected ? color.blue : color.hairlineStrong}`,
+          borderRadius: `${radius.pill}px`,
+          bgcolor: color.paper,
+          color: color.ink,
+          font: 'inherit',
+          fontSize: '0.75rem',
+          fontWeight: 700,
+          fontVariantNumeric: 'tabular-nums',
+          whiteSpace: 'nowrap',
+          cursor: 'pointer',
+          opacity: stale ? 0.75 : 1,
+          boxShadow: selected ? shadow.floating : shadow.raised,
+          transition: `box-shadow ${motion.base}ms ${motion.ease}, border-color ${motion.base}ms ${motion.ease}`,
+          '& .truck-label': {
+            maxWidth: selected ? 120 : 0,
+            ml: selected ? 0.75 : 0,
+            pr: selected ? 0.5 : 0,
+            overflow: 'hidden',
+            transition: `max-width ${motion.base}ms ${motion.ease}, margin ${motion.base}ms ${motion.ease}, padding ${motion.base}ms ${motion.ease}`,
+          },
+          '&:hover .truck-label, &:focus-visible .truck-label': { maxWidth: 120, ml: 0.75, pr: 0.5 },
+        }}
       >
-        <LocalShippingIcon sx={{ fontSize: 24 }} />
-      </button>
+        <FleetSymbol state={state} size={14} title="" />
+        <span className="truck-label">{truck.label}</span>
+      </Box>
     </Marker>
   )
 }

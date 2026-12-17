@@ -1,5 +1,7 @@
+import Slide, { type SlideProps } from '@mui/material/Slide'
 import Snackbar from '@mui/material/Snackbar'
 import type { NotificationResponse } from '../../contracts/api'
+import { color, radius, shadow } from '../../theme/tokens'
 import { NotificationCard } from './NotificationCard'
 
 interface Props {
@@ -8,7 +10,14 @@ interface Props {
   onClose: () => void
 }
 
-/** The newest live notification, sliding in at the top right for about five seconds. */
+function SlideFromRight(props: SlideProps) {
+  return <Slide {...props} direction="left" />
+}
+
+/**
+ * The newest live notification, sliding in from the right for about five seconds. It sits below the
+ * top bar so the bell stays visible and clickable.
+ */
 export function NotificationToast({ notification, onOpen, onClose }: Props) {
   return (
     <Snackbar
@@ -18,9 +27,14 @@ export function NotificationToast({ notification, onOpen, onClose }: Props) {
       }}
       autoHideDuration={5000}
       anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-      sx={{ '& .MuiCard-root': { width: 340, maxWidth: '100%', bgcolor: 'background.paper', boxShadow: 6 } }}
+      slots={{ transition: SlideFromRight }}
+      sx={{ top: { xs: 72, sm: 76 }, right: { xs: 12, sm: 20 } }}
     >
-      <div>{notification && <NotificationCard notification={notification} onOpen={onOpen} />}</div>
+      <div
+        style={{ width: 360, maxWidth: 'calc(100vw - 24px)', borderRadius: radius.lg, boxShadow: shadow.floating, background: color.paper }}
+      >
+        {notification && <NotificationCard notification={notification} onOpen={onOpen} floating />}
+      </div>
     </Snackbar>
   )
 }

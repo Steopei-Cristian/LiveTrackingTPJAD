@@ -1,23 +1,25 @@
-import LocalShippingIcon from '@mui/icons-material/LocalShipping'
+import GpsNotFixedRoundedIcon from '@mui/icons-material/GpsNotFixedRounded'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Card from '@mui/material/Card'
-import CardContent from '@mui/material/CardContent'
-import Chip from '@mui/material/Chip'
 import CircularProgress from '@mui/material/CircularProgress'
-import Divider from '@mui/material/Divider'
 import List from '@mui/material/List'
 import ListItemButton from '@mui/material/ListItemButton'
-import ListItemText from '@mui/material/ListItemText'
+import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
 import { QueryClient, QueryClientContext, QueryClientProvider } from '@tanstack/react-query'
-import { useContext, useEffect, useMemo, useState } from 'react'
+import { type ReactNode, useContext, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { FleetSymbol } from '../components/FleetSymbol'
+import { fleetStateOf } from '../components/fleetState'
+import { KmScale } from '../components/KmScale'
+import { RideStatusChip } from '../components/RideStatusChip'
 import { MapCanvas } from '../features/map/MapCanvas'
+import { metresAlongRoute } from '../features/map/coordinates'
 import { trucksFromPositions } from '../features/map/fleetMapModels'
 import { useMapDrivers, useMapRides, useMapSummary, useMapVehicles } from '../features/map/fleetMapApi'
 import { useLiveConnection } from '../features/live/useLiveConnection'
 import { useLivePositions } from '../features/live/useLivePositions'
+import { color, motion, radius, shadow } from '../theme/tokens'
 
 export function MapPage() {
   const inheritedClient = useContext(QueryClientContext)
@@ -71,82 +73,178 @@ function FleetMapContent() {
     ? (drivers.data ?? []).find((driver) => driver.id === selectedRide.driverId)
     : undefined
   const trucks = trucksFromPositions(rows, positions)
+  const activeRides = new Map((rides.data ?? []).filter((ride) => ride.status === 'IN_PROGRESS' && ride.vehicleId).map((ride) => [ride.vehicleId!, ride]))
+  const driverNames = new Map((drivers.data ?? []).map((driver) => [driver.id, driver.name]))
 
   if (vehicles.isLoading || summary.isLoading) {
-    return <Box sx={{ p: 3 }}><Typography variant="h4" component="h1" gutterBottom>Live map</Typography><Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}><CircularProgress aria-label="Loading fleet" /></Box></Box>
+    return <MapMessage><CircularProgress aria-label="Loading fleet" /></MapMessage>
   }
   if (vehicles.isError || summary.isError) {
     const error = vehicles.error ?? summary.error
-    return <Box sx={{ p: 3 }}><Typography variant="h4" component="h1">Live map</Typography><Typography color="error">{error instanceof Error ? error.message : 'Fleet data could not be loaded.'}</Typography></Box>
+    return <MapMessage><Typography color="error">{error instanceof Error ? error.message : 'Fleet data could not be loaded.'}</Typography></MapMessage>
   }
   if (!vehicles.data || !summary.data) {
-    return <Box sx={{ p: 3 }}><Typography variant="h4" component="h1">Live map</Typography><Typography color="error">Fleet data is incomplete.</Typography></Box>
+    return <MapMessage><Typography color="error">Fleet data is incomplete.</Typography></MapMessage>
   }
 
+  const selectedPosition = selectedId ? positions.get(selectedId) : undefined
+  const select = (id: string) => { setSelectedId(id); setCameraLocked(true) }
+  const liveLabel = liveState === 'connected' ? 'Live' : liveState === 'connecting' ? 'Connecting…' : 'Reconnecting…'
+  const stats = [
+    { label: 'Vehicles free', value: `${summary.data.vehiclesFree}/${summary.data.vehiclesTotal}` },
+    { label: 'Drivers free', value: `${summary.data.driversFree}/${summary.data.driversTotal}` },
+    { label: 'Rides live', value: String(summary.data.ridesInProgress) },
+  ]
+
   return (
-    <Box sx={{ height: '100%', minHeight: 520, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) 340px' } }}>
-      <MapCanvas
-        trucks={trucks}
-        route={selectedRide?.route ?? []}
-        selectedVehicleId={selectedId}
-        cameraLocked={cameraLocked}
-        onSelectTruck={(id) => { setSelectedId(id); setCameraLocked(true) }}
-        onDragStart={() => setCameraLocked(false)}
-        height="100%"
-      />
-      <Box sx={{ p: 2, overflow: 'auto', borderLeft: { md: 1 }, borderColor: 'divider' }}>
-        <Box sx={{ mb: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Typography variant="h4" component="h1">Live map</Typography>
-          <Chip
-            size="small"
-            color={liveState === 'connected' ? 'success' : 'warning'}
-            label={liveState === 'connected' ? 'Live' : liveState === 'connecting' ? 'Connecting…' : 'Reconnecting…'}
+    <Box sx={{ height: '100%', minHeight: 560, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '360px minmax(0, 1fr)' }, gap: 2, p: 2 }}>
+      <Paper variant="outlined" sx={{ p: 2, overflow: 'auto', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+          <Typography variant="h5" component="h1">Live map</Typography>
+          <Box
+            component="span"
+            role="status"
             aria-label={`Live connection ${liveState}`}
-          />
+            sx={{
+              display: 'inline-flex', alignItems: 'center', gap: 0.75, height: 26, px: 1.25,
+              borderRadius: `${radius.pill}px`, fontSize: '0.75rem', fontWeight: 600,
+              bgcolor: liveState === 'connected' ? color.mintSoft : color.warningSoft,
+              color: liveState === 'connected' ? color.mintInk : color.warning,
+            }}
+          >
+            <Box component="span" aria-hidden sx={{
+              width: 8, height: 8, borderRadius: '50%',
+              bgcolor: liveState === 'connected' ? color.mintInk : color.warning,
+              animation: liveState === 'connected' ? 'lt-pulse 2s infinite' : 'none',
+            }} />
+            {liveLabel}
+          </Box>
         </Box>
-        <Box sx={{ mb: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-          <Chip label={`Vehicles ${summary.data.vehiclesFree}/${summary.data.vehiclesTotal} free`} />
-          <Chip label={`Drivers ${summary.data.driversFree}/${summary.data.driversTotal} free`} />
-          <Chip label={`Rides in progress ${summary.data.ridesInProgress}`} />
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25, mb: 2 }}>Cluj-Napoca fleet, updated as trucks report</Typography>
+
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', border: `1px solid ${color.hairline}`, borderRadius: `${radius.md}px`, mb: 2.5 }}>
+          {stats.map((stat, index) => (
+            <Box key={stat.label} sx={{ px: 1.5, py: 1.25, borderLeft: index ? `1px solid ${color.hairline}` : 0 }}>
+              <Typography sx={{ fontSize: '1.375rem', fontWeight: 700, lineHeight: 1.1 }}>{stat.value}</Typography>
+              <Typography variant="caption" component="p" sx={{ mt: 0.25 }}>{stat.label}</Typography>
+            </Box>
+          ))}
         </Box>
-        <Typography variant="h6">Trucks</Typography>
-        <List dense>
+
+        <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', mb: 0.75 }}>
+          <Typography variant="subtitle1" component="h2">Trucks</Typography>
+          <Box sx={{ display: 'flex', gap: 1.5 }} aria-label="Legend">
+            {(['free', 'busy', 'stale'] as const).map((state) => (
+              <Box key={state} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
+                <FleetSymbol state={state} size={10} title="" />
+                <Typography variant="caption">{STATE_WORDS[state]}</Typography>
+              </Box>
+            ))}
+          </Box>
+        </Box>
+        <List dense disablePadding sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
           {rows.map((vehicle) => {
             const position = positions.get(vehicle.id)
+            const stale = !position || position.stale
+            const state = fleetStateOf(vehicle.free, stale)
+            const ride = activeRides.get(vehicle.id)
+            const driverName = ride ? driverNames.get(ride.driverId ?? '') : undefined
             return (
               <ListItemButton
                 key={vehicle.id}
                 selected={vehicle.id === selectedId}
-                onClick={() => { setSelectedId(vehicle.id); setCameraLocked(true) }}
+                onClick={() => select(vehicle.id)}
+                sx={{ gap: 1.5, py: 1, alignItems: 'flex-start' }}
               >
-                <LocalShippingIcon color={position && !position.stale ? (vehicle.free ? 'success' : 'error') : 'disabled'} sx={{ mr: 1 }} />
-                <ListItemText primary={vehicle.plate} secondary={`${vehicle.model}${position?.stale || !position ? ' · position stale' : ''}`} />
-                <Chip size="small" label={vehicle.free ? 'Free' : 'Busy'} color={vehicle.free ? 'success' : 'error'} />
+                <Box sx={{ pt: 0.5 }}><FleetSymbol state={state} /></Box>
+                <Box sx={{ minWidth: 0, flex: 1 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 1 }}>
+                    <Typography sx={{ fontWeight: 600, fontSize: '0.9375rem' }}>{vehicle.plate}</Typography>
+                    <Typography variant="caption" sx={{ fontWeight: 600, color: state === 'free' ? color.blue700 : state === 'busy' ? color.ink : color.inkMuted }}>
+                      {STATE_WORDS[state]}
+                    </Typography>
+                  </Box>
+                  {ride ? (
+                    <>
+                      <Typography variant="caption" component="p" noWrap>
+                        {[driverName, `${ride.origin.label} → ${ride.destination.label}`].filter(Boolean).join(' · ')}
+                      </Typography>
+                      <Box sx={{ mt: 0.75 }}>
+                        <KmScale compact doneKm={position ? metresAlongRoute(ride.route, position) / 1000 : 0} totalKm={ride.distanceM / 1000} />
+                      </Box>
+                    </>
+                  ) : (
+                    <Typography variant="caption" component="p" noWrap>
+                      {vehicle.model}{stale ? ' · no signal' : ''}
+                    </Typography>
+                  )}
+                </Box>
               </ListItemButton>
             )
           })}
-          {rows.length === 0 && <Typography color="text.secondary" sx={{ px: 2 }}>No vehicles yet.</Typography>}
+          {rows.length === 0 && <Typography color="text.secondary" sx={{ px: 1 }}>No vehicles yet. Add trucks under Vehicles.</Typography>}
         </List>
+        {liveState !== 'connected' && <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Live positions are reconnecting.</Typography>}
+      </Paper>
+
+      <Box sx={{ position: 'relative', minHeight: 420, borderRadius: `${radius.lg}px`, overflow: 'hidden', border: `1px solid ${color.hairline}` }}>
+        <MapCanvas
+          trucks={trucks}
+          route={selectedRide?.route ?? []}
+          selectedVehicleId={selectedId}
+          cameraLocked={cameraLocked}
+          onSelectTruck={select}
+          onDragStart={() => setCameraLocked(false)}
+          height="100%"
+        />
         {selectedVehicle && (
-          <Card variant="outlined" sx={{ mt: 1 }}>
-            <CardContent>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography variant="h6">{selectedVehicle.plate}</Typography>
-                {cameraLocked && <Button size="small" onClick={() => setCameraLocked(false)}>Unlock</Button>}
+          <Paper
+            key={selectedVehicle.id}
+            sx={{
+              position: 'absolute', left: 16, top: 16, width: 'min(360px, calc(100% - 80px))', p: 2,
+              border: `1px solid ${color.hairline}`, boxShadow: shadow.floating,
+              animation: `lt-pop ${motion.base}ms ${motion.ease}`,
+            }}
+          >
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1 }}>
+              <Box sx={{ minWidth: 0 }}>
+                <Typography variant="h6" component="h2">{selectedVehicle.plate}</Typography>
+                <Typography variant="body2" color="text.secondary">{selectedVehicle.model}</Typography>
               </Box>
-              <Typography color="text.secondary">{selectedVehicle.model}</Typography>
-              <Divider sx={{ my: 1 }} />
-              {selectedRide ? (
-                <>
-                  <Typography>{selectedRide.origin.label} → {selectedRide.destination.label}</Typography>
-                  <Typography color="text.secondary">Driver: {selectedDriver?.name ?? 'Unknown'}</Typography>
-                </>
-              ) : <Typography color="text.secondary">No ride in progress.</Typography>}
-            </CardContent>
-          </Card>
+              {cameraLocked && (
+                <Button size="small" variant="outlined" startIcon={<GpsNotFixedRoundedIcon />} onClick={() => setCameraLocked(false)}>Stop following</Button>
+              )}
+            </Box>
+            {selectedRide ? (
+              <Box sx={{ mt: 1.5, pt: 1.5, borderTop: `1px solid ${color.hairline}` }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 0.5 }}>
+                  <Typography sx={{ fontWeight: 600 }}>{selectedRide.origin.label} → {selectedRide.destination.label}</Typography>
+                  <RideStatusChip status={selectedRide.status} />
+                </Box>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>Driver: {selectedDriver?.name ?? 'Unknown'}</Typography>
+                <KmScale
+                  doneKm={selectedPosition ? metresAlongRoute(selectedRide.route, selectedPosition) / 1000 : 0}
+                  totalKm={selectedRide.distanceM / 1000}
+                />
+              </Box>
+            ) : (
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5, pt: 1.5, borderTop: `1px solid ${color.hairline}` }}>No ride in progress.</Typography>
+            )}
+          </Paper>
         )}
-        {liveState !== 'connected' && <Typography role="status" color="text.secondary" sx={{ mt: 2 }}>Live positions are reconnecting.</Typography>}
       </Box>
+    </Box>
+  )
+}
+
+/** One word per legend state, used by the key and every row. */
+const STATE_WORDS = { free: 'Free', busy: 'On a ride', stale: 'No signal' } as const
+
+function MapMessage({ children }: { children: ReactNode }) {
+  return (
+    <Box sx={{ p: 3 }}>
+      <Typography variant="h5" component="h1" gutterBottom>Live map</Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>{children}</Box>
     </Box>
   )
 }

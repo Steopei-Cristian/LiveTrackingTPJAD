@@ -1,16 +1,17 @@
-import Alert from '@mui/material/Alert'
+import GpsFixedRoundedIcon from '@mui/icons-material/GpsFixedRounded'
+import GpsNotFixedRoundedIcon from '@mui/icons-material/GpsNotFixedRounded'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
 import { useState } from 'react'
 import type { RideResponse } from '../../contracts/api'
+import { color, shadow } from '../../theme/tokens'
 import { MapCanvas, type MapTruck } from '../map/MapCanvas'
 import { useLiveConnection } from './useLiveConnection'
 import { useLivePositions } from './useLivePositions'
 
 /**
  * Map of one ride: its route with start and end marked and, while it is in progress, its truck
- * moving live. The camera follows the truck until the driver drags the map or presses Unlock.
+ * moving live. The camera follows the truck until the driver drags the map or presses Stop following.
  */
 export function RideLiveMap({ ride }: { ride: RideResponse }) {
   const liveState = useLiveConnection()
@@ -32,18 +33,7 @@ export function RideLiveMap({ ride }: { ride: RideResponse }) {
   const following = inProgress && cameraLocked
 
   return (
-    <Box sx={{ height: '100%', minHeight: 360, display: 'flex', flexDirection: 'column' }}>
-      <Box sx={{ p: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Chip size="small" label={ride.status.replace('_', ' ')} />
-        {inProgress && liveState !== 'connected' && (
-          <Alert severity="info" sx={{ py: 0 }}>Live connection reconnecting…</Alert>
-        )}
-        {inProgress && (
-          <Button size="small" sx={{ ml: 'auto' }} onClick={() => setCameraLocked(!cameraLocked)}>
-            {cameraLocked ? 'Unlock' : 'Follow truck'}
-          </Button>
-        )}
-      </Box>
+    <Box sx={{ height: '100%', minHeight: 360, position: 'relative' }}>
       <MapCanvas
         route={ride.route}
         trucks={trucks}
@@ -53,6 +43,27 @@ export function RideLiveMap({ ride }: { ride: RideResponse }) {
         onDragStart={() => setCameraLocked(false)}
         height="100%"
       />
+      {inProgress && (
+        <Box sx={{ position: 'absolute', top: 12, left: 12, display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+          <Button
+            size="small"
+            variant="outlined"
+            startIcon={cameraLocked ? <GpsNotFixedRoundedIcon /> : <GpsFixedRoundedIcon />}
+            onClick={() => setCameraLocked(!cameraLocked)}
+            sx={{ boxShadow: shadow.raised }}
+          >
+            {cameraLocked ? 'Stop following' : 'Follow truck'}
+          </Button>
+          {liveState !== 'connected' && (
+            <Box
+              role="status"
+              sx={{ px: 1.5, height: 30, display: 'inline-flex', alignItems: 'center', borderRadius: 999, bgcolor: color.warningSoft, color: color.warning, fontSize: '0.8125rem', fontWeight: 600, boxShadow: shadow.raised }}
+            >
+              Live connection reconnecting…
+            </Box>
+          )}
+        </Box>
+      )}
     </Box>
   )
 }

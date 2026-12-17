@@ -36,7 +36,7 @@ describe('RideLiveMap camera lock', () => {
     render(<RideLiveMap ride={ride} />)
 
     expect(lastProps).toMatchObject({ selectedVehicleId: 'v1', cameraLocked: true })
-    await user.click(screen.getByRole('button', { name: 'Unlock' }))
+    await user.click(screen.getByRole('button', { name: 'Stop following' }))
     expect(lastProps.cameraLocked).toBe(false)
 
     await user.click(screen.getByRole('button', { name: 'Follow truck' }))
@@ -51,12 +51,12 @@ describe('RideLiveMap camera lock', () => {
     expect(lastProps.cameraLocked).toBe(false)
 
     lastProps.onSelectTruck?.('v1')
-    expect(await screen.findByRole('button', { name: 'Unlock' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Stop following' })).toBeInTheDocument()
   })
 
   it('offers no lock before the ride starts', () => {
     render(<RideLiveMap ride={{ ...ride, status: 'PLANNED', startedAt: null }} />)
     expect(lastProps.cameraLocked).toBe(false)
-    expect(screen.queryByRole('button', { name: 'Unlock' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Stop following' })).not.toBeInTheDocument()
   })
 })

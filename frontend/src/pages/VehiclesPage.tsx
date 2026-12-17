@@ -1,11 +1,12 @@
+import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import CircularProgress from '@mui/material/CircularProgress'
-import Stack from '@mui/material/Stack'
-import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { Page, PageHeader } from '../components/PageHeader'
+import { TableSheet } from '../components/TableSheet'
+import { plural } from '../lib/plural'
 import type { VehicleRequest, VehicleResponse } from '../contracts/api'
 import { VehicleFormDialog } from '../features/vehicles/VehicleFormDialog'
 import { VehiclesTable } from '../features/vehicles/VehiclesTable'
@@ -48,15 +49,16 @@ export function VehiclesPage() {
   }
 
   return (
-    <Box sx={{ p: 3 }}>
-      <Stack direction="row" sx={{ mb: 2, alignItems: 'center', justifyContent: 'space-between' }}>
-        <Typography variant="h5" component="h1">
-          Vehicles
-        </Typography>
-        <Button variant="contained" onClick={() => openForm(null)}>
-          Add vehicle
-        </Button>
-      </Stack>
+    <Page>
+      <PageHeader
+        title="Vehicles"
+        subtitle={vehicles.data ? `${plural(vehicles.data.length, 'truck')} · ${vehicles.data.filter((v) => v.free).length} free` : 'Trucks in the fleet'}
+        actions={
+          <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={() => openForm(null)}>
+            Add vehicle
+          </Button>
+        }
+      />
 
       {deleteVehicle.error && (
         <Alert severity="error" sx={{ mb: 2 }}>
@@ -65,11 +67,13 @@ export function VehiclesPage() {
       )}
 
       {vehicles.isPending ? (
-        <CircularProgress />
+        <CircularProgress aria-label="Loading" />
       ) : vehicles.error ? (
         <Alert severity="error">{vehicles.error.message}</Alert>
       ) : (
-        <VehiclesTable vehicles={vehicles.data} onEdit={openForm} onDelete={setToDelete} />
+        <TableSheet>
+          <VehiclesTable vehicles={vehicles.data} onEdit={openForm} onDelete={setToDelete} />
+        </TableSheet>
       )}
 
       <VehicleFormDialog
@@ -89,6 +93,6 @@ export function VehiclesPage() {
         onConfirm={confirmDelete}
         onCancel={() => setToDelete(null)}
       />
-    </Box>
+    </Page>
   )
 }

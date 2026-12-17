@@ -1,0 +1,639 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T07:57:09+00:00",
+  "title": "Design System: Live Tracking",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Map Paper",
+        "canonical": "#F3F6F9",
+        "tonalRamp": [
+          "#0A0B0C",
+          "#252728",
+          "#434547",
+          "#646669",
+          "#87898C",
+          "#ACAEB0",
+          "#CFD1D3",
+          "#EDEFF0"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Sheet White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
+          "#EEEEEE"
+        ]
+      },
+      "sunken": {
+        "role": "neutral",
+        "displayName": "Sunken Paper",
+        "canonical": "#EEF3F7",
+        "tonalRamp": [
+          "#0A0B0C",
+          "#242729",
+          "#424548",
+          "#63676A",
+          "#868A8D",
+          "#ABAEB1",
+          "#CED1D4",
+          "#ECEFF1"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#D7E0E8",
+        "tonalRamp": [
+          "#090B0E",
+          "#23272B",
+          "#40464B",
+          "#60676E",
+          "#838A91",
+          "#A9AFB4",
+          "#CDD2D6",
+          "#EBEFF3"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "#C2CFDB",
+        "tonalRamp": [
+          "#080C0F",
+          "#21272D",
+          "#3E464E",
+          "#5D6872",
+          "#808B95",
+          "#A6AFB8",
+          "#CAD2D9",
+          "#E9EFF5"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Atlas Ink",
+        "canonical": "#0E2233",
+        "tonalRamp": [
+          "#050C13",
+          "#1C2832",
+          "#374756",
+          "#54697C",
+          "#778C9F",
+          "#9FB0C1",
+          "#C5D3E0",
+          "#E5F0FB"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary Ink",
+        "canonical": "#4A5E70",
+        "tonalRamp": [
+          "#060C12",
+          "#1D2831",
+          "#384754",
+          "#55697A",
+          "#798C9D",
+          "#A0B0BF",
+          "#C6D3DF",
+          "#E5F0FA"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#5B6E80",
+        "tonalRamp": [
+          "#060C12",
+          "#1E2831",
+          "#394754",
+          "#576879",
+          "#7A8B9C",
+          "#A1B0BE",
+          "#C6D3DE",
+          "#E6F0F9"
+        ]
+      },
+      "blue-50": {
+        "role": "primary",
+        "displayName": "Atlas Blue 50",
+        "canonical": "#E8F1FA",
+        "tonalRamp": [
+          "#0A4A82",
+          "#0B5A9E",
+          "#106EBE",
+          "#B9D3EA",
+          "#D3E5F5",
+          "#E8F1FA"
+        ]
+      },
+      "blue-100": {
+        "role": "primary",
+        "displayName": "Atlas Blue 100",
+        "canonical": "#D3E5F5",
+        "tonalRamp": [
+          "#0A4A82",
+          "#0B5A9E",
+          "#106EBE",
+          "#B9D3EA",
+          "#D3E5F5",
+          "#E8F1FA"
+        ]
+      },
+      "blue-200": {
+        "role": "primary",
+        "displayName": "Atlas Blue 200",
+        "canonical": "#B9D3EA",
+        "tonalRamp": [
+          "#0A4A82",
+          "#0B5A9E",
+          "#106EBE",
+          "#B9D3EA",
+          "#D3E5F5",
+          "#E8F1FA"
+        ]
+      },
+      "blue": {
+        "role": "primary",
+        "displayName": "Atlas Blue",
+        "canonical": "#106EBE",
+        "tonalRamp": [
+          "#0A4A82",
+          "#0B5A9E",
+          "#106EBE",
+          "#B9D3EA",
+          "#D3E5F5",
+          "#E8F1FA"
+        ]
+      },
+      "blue-700": {
+        "role": "primary",
+        "displayName": "Atlas Blue 700",
+        "canonical": "#0B5A9E",
+        "tonalRamp": [
+          "#0A4A82",
+          "#0B5A9E",
+          "#106EBE",
+          "#B9D3EA",
+          "#D3E5F5",
+          "#E8F1FA"
+        ]
+      },
+      "blue-800": {
+        "role": "primary",
+        "displayName": "Atlas Blue 800",
+        "canonical": "#0A4A82",
+        "tonalRamp": [
+          "#0A4A82",
+          "#0B5A9E",
+          "#106EBE",
+          "#B9D3EA",
+          "#D3E5F5",
+          "#E8F1FA"
+        ]
+      },
+      "mint": {
+        "role": "secondary",
+        "displayName": "Live Mint",
+        "canonical": "#0FFCBE",
+        "tonalRamp": [
+          "#001404",
+          "#00351A",
+          "#005A34",
+          "#008250",
+          "#00A674",
+          "#46C89C",
+          "#8AE7C3",
+          "#B9FFE3"
+        ]
+      },
+      "mint-soft": {
+        "role": "secondary",
+        "displayName": "Mint Tint",
+        "canonical": "#DCFEF3",
+        "tonalRamp": [
+          "#040E0B",
+          "#1A2A25",
+          "#344A44",
+          "#516D64",
+          "#759087",
+          "#9DB4AC",
+          "#C3D6D0",
+          "#E3F2ED"
+        ]
+      },
+      "mint-ink": {
+        "role": "secondary",
+        "displayName": "Mint Ink",
+        "canonical": "#04654C",
+        "tonalRamp": [
+          "#001008",
+          "#002F21",
+          "#12513E",
+          "#29765D",
+          "#549980",
+          "#85BCA6",
+          "#B1DCCB",
+          "#D5F8E9"
+        ]
+      },
+      "driven": {
+        "role": "tertiary",
+        "displayName": "Road Teal",
+        "canonical": "#0A9A78",
+        "tonalRamp": [
+          "#001208",
+          "#003121",
+          "#00543D",
+          "#007A5C",
+          "#359E7F",
+          "#72C0A5",
+          "#A4E0CA",
+          "#CCFBE9"
+        ]
+      },
+      "stale": {
+        "role": "neutral",
+        "displayName": "Signal Grey",
+        "canonical": "#8B9BAA",
+        "tonalRamp": [
+          "#070C10",
+          "#1F272F",
+          "#3B4651",
+          "#5A6875",
+          "#7D8B98",
+          "#A4B0BB",
+          "#C9D2DB",
+          "#E8F0F7"
+        ]
+      },
+      "success": {
+        "role": "status",
+        "displayName": "Success",
+        "canonical": "#087A5B",
+        "tonalRamp": [
+          "#001107",
+          "#003020",
+          "#00523C",
+          "#16785A",
+          "#4A9B7D",
+          "#7EBEA4",
+          "#ACDEC9",
+          "#D2F9E8"
+        ]
+      },
+      "success-soft": {
+        "role": "status",
+        "displayName": "Success Tint",
+        "canonical": "#E0F5EE",
+        "tonalRamp": [
+          "#070D0B",
+          "#1F2926",
+          "#3B4844",
+          "#596B65",
+          "#7D8E88",
+          "#A3B2AD",
+          "#C8D4D0",
+          "#E8F1EE"
+        ]
+      },
+      "warning": {
+        "role": "status",
+        "displayName": "Warning",
+        "canonical": "#9A5205",
+        "tonalRamp": [
+          "#1B0400",
+          "#401A00",
+          "#6A3500",
+          "#965211",
+          "#BA7742",
+          "#D9A076",
+          "#F5C6A4",
+          "#FFE6CB"
+        ]
+      },
+      "warning-soft": {
+        "role": "status",
+        "displayName": "Warning Tint",
+        "canonical": "#FFF4E5",
+        "tonalRamp": [
+          "#0E0B07",
+          "#2B261F",
+          "#4B443A",
+          "#6D6558",
+          "#91887C",
+          "#B4ADA2",
+          "#D6D0C8",
+          "#F3EEE7"
+        ]
+      },
+      "error": {
+        "role": "status",
+        "displayName": "Error",
+        "canonical": "#B4232F",
+        "tonalRamp": [
+          "#240000",
+          "#500009",
+          "#80151E",
+          "#B32D35",
+          "#D95A5A",
+          "#F68B87",
+          "#FFB6B1",
+          "#FFDAD5"
+        ]
+      },
+      "error-soft": {
+        "role": "status",
+        "displayName": "Error Tint",
+        "canonical": "#FDECEE",
+        "tonalRamp": [
+          "#0E0A0A",
+          "#2C2425",
+          "#4C4243",
+          "#706264",
+          "#938587",
+          "#B6ABAC",
+          "#D8CECF",
+          "#F4ECED"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles in the page header and Live map."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Dashboard stat totals; map summary at 1.375rem."
+      },
+      "dialog-title": {
+        "displayName": "Dialog title",
+        "purpose": "Dialog headers."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Selected-truck card and sheet titles."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Section and chart-card headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Content text, tabular figures."
+      },
+      "body-sm": {
+        "displayName": "Body small",
+        "purpose": "Page subtitles, secondary content, table cells."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Chips, role badge, marker plates; captions at 400 in ink-muted."
+      },
+      "table-head": {
+        "displayName": "Table head",
+        "purpose": "Uppercase column headers on the sunken band only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "raised",
+        "value": "0 1px 2px rgba(14, 34, 51, 0.06), 0 4px 12px rgba(14, 34, 51, 0.06)",
+        "purpose": "Map control groups, unselected truck markers, route endpoint badges, selected toggle."
+      },
+      {
+        "name": "floating",
+        "value": "0 2px 6px rgba(14, 34, 51, 0.08), 0 12px 32px rgba(14, 34, 51, 0.12)",
+        "purpose": "Dialogs, popovers, autocomplete, selected-truck card, selected marker."
+      },
+      {
+        "name": "action-glow",
+        "value": "0 4px 12px rgba(16, 110, 190, 0.28)",
+        "purpose": "Contained button hover."
+      },
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 4px rgba(16, 110, 190, 0.14)",
+        "purpose": "Focused inputs and date pickers."
+      },
+      {
+        "name": "mint-pulse",
+        "value": "0 0 0 0 rgba(15, 252, 190, 0.7) -> 0 0 0 6px rgba(15, 252, 190, 0)",
+        "purpose": "lt-pulse keyframe ring around live dots, 2s infinite."
+      }
+    ],
+    "motion": [
+      {
+        "name": "fast",
+        "value": "150ms",
+        "purpose": "Notification cards, map control hover."
+      },
+      {
+        "name": "base",
+        "value": "200ms",
+        "purpose": "Buttons, inputs, rows, markers, toggles."
+      },
+      {
+        "name": "slow",
+        "value": "260ms",
+        "purpose": "Page and dialog entry, km scale width."
+      },
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "The single house curve: quick start, soft landing."
+      },
+      {
+        "name": "lt-rise",
+        "value": "from opacity 0.4, translateY(6px) to opacity 1, none; 260ms",
+        "purpose": "Page transitions on route change."
+      },
+      {
+        "name": "lt-pop",
+        "value": "from opacity 0.4, translateY(8px) scale(0.98) to opacity 1, none",
+        "purpose": "Dialogs and login card (260ms), selected-truck card (200ms)."
+      },
+      {
+        "name": "toast-slide",
+        "value": "MUI Slide, direction left, anchored top-right",
+        "purpose": "Notification toasts enter from the right."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation and transition durations 0.01ms, 1 iteration",
+        "purpose": "Applied globally under prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "0px"
+      },
+      {
+        "name": "sm",
+        "value": "600px"
+      },
+      {
+        "name": "md",
+        "value": "900px"
+      },
+      {
+        "name": "page-max",
+        "value": "1440px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Contained blue pill for the main action of a page header or dialog.",
+      "html": "<button class=\"ds-btn-primary\">New ride</button>",
+      "css": ".ds-btn-primary{font-family:Barlow,system-ui,sans-serif;font-weight:600;font-size:0.875rem;background:#106EBE;color:#fff;border:0;border-radius:999px;padding:6px 16px;min-height:36px;cursor:pointer;transition:background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),transform 200ms cubic-bezier(0.22, 1, 0.36, 1);}.ds-btn-primary:hover{background:#0B5A9E;box-shadow:0 4px 12px rgba(16,110,190,0.28);}.ds-btn-primary:active{transform:scale(0.98);}.ds-btn-primary:focus-visible{outline:2px solid #106EBE;outline-offset:2px;}"
+    },
+    {
+      "name": "Outlined Button",
+      "kind": "button",
+      "refersTo": "button-outlined",
+      "description": "Secondary pill on white with a strong hairline.",
+      "html": "<button class=\"ds-btn-outlined\">Stop following</button>",
+      "css": ".ds-btn-outlined{font-family:Barlow,system-ui,sans-serif;font-weight:600;font-size:0.875rem;background:#fff;color:#106EBE;border:1px solid #C2CFDB;border-radius:999px;padding:5px 16px;min-height:36px;cursor:pointer;transition:background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),transform 200ms cubic-bezier(0.22, 1, 0.36, 1);}.ds-btn-outlined:hover{border-color:#106EBE;background:#E8F1FA;}.ds-btn-outlined:active{transform:scale(0.98);}.ds-btn-outlined:focus-visible{outline:2px solid #106EBE;outline-offset:2px;}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "White field, 12px radius, blue border plus soft halo on focus.",
+      "html": "<label class=\"ds-field\"><span>Plate</span><input class=\"ds-input\" placeholder=\"CJ-01-TRK\"></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:4px;font-family:Barlow,system-ui,sans-serif;font-size:0.75rem;font-weight:600;color:#4A5E70;}.ds-input{font:inherit;font-size:0.9375rem;font-weight:400;color:#0E2233;background:#fff;border:1px solid #C2CFDB;border-radius:12px;padding:10px 14px;transition:box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);font-variant-numeric:tabular-nums;}.ds-input:hover{border-color:#5B6E80;}.ds-input:focus{outline:none;border-color:#106EBE;box-shadow:0 0 0 4px rgba(16,110,190,0.14);}"
+    },
+    {
+      "name": "Top Bar Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "White 60px bar with the brand symbol and pill nav links.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-nav-brand\"><span class=\"ds-sym-busy\"></span>Live Tracking</span><a class=\"ds-nav-link\" href=\"#\">Dashboard</a><a class=\"ds-nav-link ds-active\" href=\"#\">Map</a><a class=\"ds-nav-link\" href=\"#\">Rides</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:4px;height:60px;padding:0 24px;background:#fff;border-bottom:1px solid #D7E0E8;font-family:Barlow,system-ui,sans-serif;}.ds-nav-brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:1.0625rem;letter-spacing:-0.01em;color:#0E2233;margin-right:24px;}.ds-sym-busy{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,#0FFCBE 0 34%,#106EBE 36%);}.ds-nav-link{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;color:#4A5E70;font-weight:600;font-size:0.875rem;text-decoration:none;transition:background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),color 200ms cubic-bezier(0.22, 1, 0.36, 1);}.ds-nav-link:hover{color:#0E2233;background:#EEF3F7;}.ds-nav-link.ds-active{color:#0B5A9E;background:#E8F1FA;}.ds-nav-link:focus-visible{outline:2px solid #106EBE;outline-offset:2px;}"
+    },
+    {
+      "name": "Ride Status Chips",
+      "kind": "chip",
+      "refersTo": "chip-in-progress",
+      "description": "Legend chips: a symbol plus one word per ride state; the Live chip uses the mint pair.",
+      "html": "<div class=\"ds-chips\"><span class=\"ds-chip ds-planned\"><i></i>Planned</span><span class=\"ds-chip ds-progress\"><i></i>In progress</span><span class=\"ds-chip ds-done\"><i></i>Completed</span><span class=\"ds-chip ds-live\"><i></i>Live</span></div>",
+      "css": ".ds-chips{display:flex;gap:8px;flex-wrap:wrap;font-family:Barlow,system-ui,sans-serif;}.ds-chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:0.75rem;font-weight:600;white-space:nowrap;}.ds-chip i{width:10px;height:10px;border-radius:50%;box-sizing:border-box;}.ds-planned{background:#EEF3F7;color:#4A5E70;}.ds-planned i{border:2px solid #5B6E80;}.ds-progress{background:#E8F1FA;color:#0B5A9E;}.ds-progress i{background:radial-gradient(circle,#0FFCBE 0 34%,#106EBE 36%);animation:ds-pulse 2s infinite;}.ds-done{background:#E0F5EE;color:#087A5B;}.ds-done i{background:#087A5B;}.ds-live{height:26px;background:#DCFEF3;color:#04654C;}.ds-live i{width:8px;height:8px;background:#04654C;animation:ds-pulse 2s infinite;}@keyframes ds-pulse{0%{box-shadow:0 0 0 0 rgba(15,252,190,0.7);}70%{box-shadow:0 0 0 6px rgba(15,252,190,0);}100%{box-shadow:0 0 0 0 rgba(15,252,190,0);}}@media (prefers-reduced-motion:reduce){.ds-chip i{animation:none;}}"
+    },
+    {
+      "name": "Legend Symbols",
+      "kind": "custom",
+      "refersTo": "truck-marker",
+      "description": "The shared truck-state vocabulary: blue ring Free, blue disc with mint core On a ride, dashed grey ring No signal.",
+      "html": "<div class=\"ds-legend\"><span><i class=\"ds-free\"></i>Free</span><span><i class=\"ds-busy\"></i>On a ride</span><span><i class=\"ds-stale\"></i>No signal</span></div>",
+      "css": ".ds-legend{display:flex;gap:16px;font-family:Barlow,system-ui,sans-serif;font-size:0.75rem;color:#5B6E80;}.ds-legend span{display:inline-flex;align-items:center;gap:6px;}.ds-legend i{width:14px;height:14px;border-radius:50%;box-sizing:border-box;display:inline-block;}.ds-free{border:3px solid #106EBE;background:#fff;}.ds-busy{background:radial-gradient(circle,#0FFCBE 0 34%,#106EBE 36%);}.ds-stale{border:2px dashed #8B9BAA;background:#fff;}"
+    },
+    {
+      "name": "Truck Marker",
+      "kind": "custom",
+      "refersTo": "truck-marker",
+      "description": "White pill map marker holding the legend symbol; the plate slides out on hover, focus or selection.",
+      "html": "<button class=\"ds-marker\"><i></i><span>CJ-01-TRK</span></button>",
+      "css": ".ds-marker{display:inline-flex;align-items:center;height:28px;padding:0 6px;border:1px solid #C2CFDB;border-radius:999px;background:#fff;color:#0E2233;font-family:Barlow,system-ui,sans-serif;font-size:0.75rem;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:0 1px 2px rgba(14,34,51,0.06),0 4px 12px rgba(14,34,51,0.06);transition:box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),border-color 200ms cubic-bezier(0.22, 1, 0.36, 1);}.ds-marker i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#0FFCBE 0 34%,#106EBE 36%);}.ds-marker span{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width 200ms cubic-bezier(0.22, 1, 0.36, 1),margin 200ms cubic-bezier(0.22, 1, 0.36, 1);}.ds-marker:hover span,.ds-marker:focus-visible span{max-width:120px;margin:0 4px 0 6px;}.ds-marker:focus-visible{outline:2px solid #106EBE;outline-offset:2px;border:2px solid #106EBE;box-shadow:0 2px 6px rgba(14,34,51,0.08),0 12px 32px rgba(14,34,51,0.12);}"
+    },
+    {
+      "name": "Km Scale",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Distance progress as an atlas scale bar: ink and paper km segments, blue progress, mint leading edge.",
+      "html": "<div class=\"ds-scale\"><div class=\"ds-scale-bar\"><div class=\"ds-scale-fill\"></div></div><div class=\"ds-scale-meta\"><b>4.2 km driven</b><span>7.8 km left</span></div></div>",
+      "css": ".ds-scale{width:320px;font-family:Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums;}.ds-scale-bar{position:relative;height:10px;border:1px solid #0E2233;border-radius:2px;overflow:hidden;background:repeating-linear-gradient(90deg,#0E2233 0 8.33%,#fff 8.33% 16.67%);}.ds-scale-fill{position:absolute;inset:0;width:35%;background:#106EBE;box-shadow:2px 0 0 #0FFCBE;}.ds-scale-meta{display:flex;justify-content:space-between;margin-top:6px;font-size:0.875rem;color:#4A5E70;}.ds-scale-meta b{font-weight:600;color:#0E2233;}"
+    },
+    {
+      "name": "Table Sheet",
+      "kind": "card",
+      "refersTo": "table-sheet",
+      "description": "White hairline sheet holding a dense table with a sunken uppercase header band.",
+      "html": "<div class=\"ds-sheet\"><table><thead><tr><th>Plate</th><th>Model</th><th>Status</th></tr></thead><tbody><tr><td>CJ-01-TRK</td><td>Volvo FH</td><td><span class=\"ds-avail\"><i></i>Free</span></td></tr><tr><td>CJ-02-TRK</td><td>Scania R</td><td><span class=\"ds-avail ds-busy\"><i></i>On a ride</span></td></tr></tbody></table></div>",
+      "css": ".ds-sheet{background:#fff;border:1px solid #D7E0E8;border-radius:16px;overflow:hidden;font-family:Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums;}.ds-sheet table{width:100%;border-collapse:collapse;font-size:0.875rem;color:#0E2233;}.ds-sheet th{background:#EEF3F7;color:#4A5E70;font-size:0.75rem;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;text-align:left;padding:10px 16px;border-bottom:1px solid #D7E0E8;}.ds-sheet td{padding:10px 16px;border-bottom:1px solid #D7E0E8;}.ds-sheet th:first-child,.ds-sheet td:first-child{padding-left:20px;}.ds-sheet tr:last-child td{border-bottom:0;}.ds-sheet tbody tr{transition:background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);}.ds-sheet tbody tr:hover{background:#E8F1FA;}.ds-avail{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#0B5A9E;}.ds-avail i{width:10px;height:10px;border-radius:50%;box-sizing:border-box;border:2px solid #106EBE;}.ds-avail.ds-busy{color:#4A5E70;}.ds-avail.ds-busy i{border:0;background:radial-gradient(circle,#0FFCBE 0 34%,#106EBE 36%);}"
+    },
+    {
+      "name": "Driven Path Key",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "The key that always accompanies the teal driven line on a map.",
+      "html": "<span class=\"ds-key\"><i></i>Driven path</span>",
+      "css": ".ds-key{display:inline-flex;align-items:center;gap:6px;font-family:Barlow,system-ui,sans-serif;font-size:0.75rem;color:#5B6E80;}.ds-key i{width:18px;height:4px;border-radius:2px;background:#0A9A78;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Road Atlas Sheet",
+    "overview": "The fleet reads like the legend of a road atlas. Every truck and every ride is a legend entry: a symbol, a route line, and distances in tabular kilometres. The ground is cool map paper; content sits on white sheets framed by 1px hairlines, and the map itself is one more rounded sheet. Blue is the ink of action and of the planned road; mint is the small bright core that says something is live right now; a deeper teal marks the road a truck actually drove.\n\nThe system is dense on purpose. Dispatchers scan tables, the fleet list and the map at once, so rows stay tight (8–10px cell padding), figures are tabular everywhere, and chrome is a single white 60px bar. Shape carries state as well as colour, so every status reads without relying on hue alone. Motion is short and soft-landing, and disappears under reduced motion.\n\nThe world refuses the stock admin look of grey cards with a single blue button: depth comes from hairlines and a cool tonal ground rather than stacked shadows, and status comes from a shared symbol vocabulary rather than coloured text.",
+    "keyCharacteristics": [
+      "Cool map-paper ground (#F3F6F9) with white sheets on 1px hairlines and 16px corners.",
+      "One symbol vocabulary for trucks across map markers, the fleet list, tables and chips.",
+      "Blue planned route, teal driven path, mint live cores; each hue has one job.",
+      "Barlow throughout with tabular figures; distances shown as an atlas scale bar.",
+      "Pill navigation, pill buttons, pill chips; light theme only."
+    ],
+    "rules": [
+      {
+        "name": "The One Job Per Hue Rule",
+        "body": "Blue is the planned road and every action; teal is the road already driven; mint is \"live now\". A line that shows a recorded track is teal, a line that shows a route to follow is blue, and nothing else borrows either.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mint Is Light, Not Ground Rule",
+        "body": "Mint appears as cores, rings, edges, pulses and soft tints. Text sits on mint-soft only in mint-ink; no text ever sits on full mint.",
+        "section": "colors"
+      },
+      {
+        "name": "The Driven Path Key Rule",
+        "body": "Wherever the teal driven line is drawn on a map, a \"Driven path\" key (an 18x4px teal bar plus the caption) sits with it, so teal never has to be decoded.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Everything Rule",
+        "body": "Every figure (plates, km, counts, axis ticks) uses tabular numerals. Distances print with one decimal and \"km\".",
+        "section": "typography"
+      },
+      {
+        "name": "The Day-First Date Rule",
+        "body": "Dates read DD.MM.YYYY (with HH:mm when time matters); chart axes use DD.MM. Date pickers run on the Romanian locale.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sheets Lie Flat Rule",
+        "body": "Cards and table sheets carry a hairline, not a shadow. Only what floats over the map or the page gets a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do draw every truck state with the legend symbol plus its one word: Free, On a ride, No signal.",
+      "Do colour planned routes Atlas Blue and recorded tracks Road Teal (#0A9A78), and put the \"Driven path\" key next to any map that shows the teal line.",
+      "Do keep `line-emissive-strength: 1` on every route layer, casing included.",
+      "Do sit content on white sheets with a 1px hairline (#D7E0E8) and 16px corners on the map-paper ground.",
+      "Do use tabular figures for all numbers and DD.MM.YYYY for dates.",
+      "Do use the 150/200/260ms durations on cubic-bezier(0.22, 1, 0.36, 1), and let reduced motion cut them to near zero.",
+      "Do keep the brand commitments: blue + mint palette, light theme, rounded shapes."
+    ],
+    "donts": [
+      "Don't put text on full mint (#0FFCBE); use mint-soft with mint-ink when a live label needs a ground.",
+      "Don't use the driven teal for planned routes, actions or text, or blue for a recorded track.",
+      "Don't signal state with colour alone; every status pairs a shape and a word.",
+      "Don't add shadows to resting cards or table sheets; shadows belong to things that float.",
+      "Don't start entry animations from opacity 0; fade-rise and pop start from 0.4.",
+      "Don't add a dark theme or square-cornered surfaces."
+    ]
+  }
+}

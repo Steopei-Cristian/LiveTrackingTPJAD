@@ -7,6 +7,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import type { Dayjs } from 'dayjs'
 import dayjs from 'dayjs'
 import { useState } from 'react'
+import { DATE_LOCALE } from '../../lib/dates'
 import type { Period, PeriodKind } from './periods'
 
 const DATE_FORMAT = 'YYYY-MM-DD'
@@ -54,7 +55,7 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
         <ToggleButton value="CUSTOM">Custom range</ToggleButton>
       </ToggleButtonGroup>
       {customOpen && (
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
+        <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale={DATE_LOCALE}>
           <DatePicker
             label="From"
             value={from}

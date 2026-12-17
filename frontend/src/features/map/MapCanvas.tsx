@@ -30,13 +30,13 @@ export function MapCanvas(props: MapCanvasProps) {
   const height = props.height ?? '100%'
   if (!config.mapboxToken) {
     return (
-      <Box sx={{ height, display: 'flex', alignItems: 'center', p: 2, bgcolor: 'action.hover' }}>
+      <Box sx={{ height, minHeight: 240, display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: 'background.default', borderRadius: 'inherit' }}>
         <Alert severity="info">Add a Mapbox public token to MAPBOX_TOKEN to display the map.</Alert>
       </Box>
     )
   }
   return (
-    <Suspense fallback={<Box sx={{ height, minHeight: 240, bgcolor: 'action.hover' }} aria-label="Loading map" />}>
+    <Suspense fallback={<Box sx={{ height, minHeight: 240, bgcolor: 'background.default', borderRadius: 'inherit' }} aria-label="Loading map" />}>
       <MapCanvasImpl {...props} />
     </Suspense>
   )
