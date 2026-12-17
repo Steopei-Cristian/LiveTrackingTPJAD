@@ -22,24 +22,43 @@ import type {
 import { FleetSymbol } from '../../components/FleetSymbol'
 import { useSuggestedVehicles } from './ridesApi'
 
+// Only the nearest few suggestions are shown, so the list stays a shortcut rather than a second table.
 const MAX_SUGGESTIONS = 3
 
+// Props of AssignDialog.
 interface AssignDialogProps {
+  /** Whether the dialog is shown. */
   open: boolean
+  /** The ride being assigned; the dialog renders nothing while null. */
   ride: RideResponse | null
+  /** All trucks, for the truck dropdown. */
   vehicles: VehicleResponse[]
+  /** All drivers, for the driver dropdown. */
   drivers: DriverResponse[]
+  /** True while the assignment request is in flight; disables Save. */
   saving: boolean
+  /** Server error message to show at the top of the dialog, or null. */
   error: string | null
+  /** Called with the chosen `vehicleId` and `driverId` when Save is clicked. */
   onAssign: (request: AssignmentRequest) => void
+  /** Called when the dialog is cancelled or dismissed. */
   onClose: () => void
 }
 
+/**
+ * Dialog for choosing the truck and driver of a ride. It shows up to 3 suggested free trucks nearest
+ * to the ride's origin (loaded with `useSuggestedVehicles`) above the full truck and driver dropdowns.
+ * Save is enabled once both are chosen. The form state resets when a different ride is opened.
+ *
+ * @param props see the props type above: `open`, `ride`, `vehicles`, `drivers`, `saving`, `error`, `onAssign`, `onClose`.
+ * @returns the dialog, or null when closed or no ride is set.
+ */
 export function AssignDialog(props: AssignDialogProps) {
   if (!props.open || !props.ride) return null
   return <AssignForm key={props.ride.id} {...props} ride={props.ride} />
 }
 
+// The form itself, mounted per ride (keyed by ride id) so its state starts from that ride's current assignment.
 function AssignForm({
   ride,
   vehicles,
@@ -105,6 +124,7 @@ function AssignForm({
   )
 }
 
+// Shortlist of free trucks nearest to the ride's start; clicking one selects it in the form.
 function SuggestedTrucks({
   rideId,
   selectedId,
@@ -156,6 +176,7 @@ function SuggestedTrucks({
   )
 }
 
+// Distance from the truck to the ride's origin; null when the truck has no known position.
 function formatDistance({ distanceM }: SuggestedVehicleResponse): string {
   return distanceM === null ? 'Position unknown' : `${(distanceM / 1000).toFixed(1)} km`
 }

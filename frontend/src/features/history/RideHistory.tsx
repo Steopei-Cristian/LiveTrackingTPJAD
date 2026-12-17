@@ -13,15 +13,25 @@ import { color } from '../../theme/tokens'
 import { DrivenPathKey } from '../../components/DrivenPathKey'
 import { RideTrackView } from './RideTrackView'
 
+// Props of RideHistory.
 interface RideHistoryProps {
+  /** Completed rides, newest first; the first one is selected until the user picks another. */
   rides: RideResponse[]
+  /** Shows a spinner instead of the list. */
   loading: boolean
+  /** Load error to display above the list; an `Error`'s message is shown, anything else gets a generic text. */
   error: unknown
   /** Extra text after the date and distance, such as the truck and driver. */
   describe?: (ride: RideResponse) => string | undefined
 }
 
-/** List of completed rides; selecting one draws its planned route and the path that was driven. */
+/**
+ * List of completed rides; selecting one draws its planned route and the path that was driven.
+ * Renders a spinner while loading, an error alert, or an empty-state message when there are no rides.
+ *
+ * @param props the component props, `rides`: completed rides, newest first; `loading`: whether the list is still loading; `error`: load error to show, if any; `describe`: optional extra text for each row, such as the truck and driver.
+ * @returns the list and map panel.
+ */
 export function RideHistory({ rides, loading, error, describe }: RideHistoryProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   // The newest ride is shown until the driver picks another, so the map never sits empty.

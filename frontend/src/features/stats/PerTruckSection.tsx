@@ -12,11 +12,18 @@ import type { StatsResponse } from '../../contracts/api'
 import { chartColors } from '../../theme/tokens'
 import { chartSx } from './chartStyle'
 
+// Props of PerTruckSection.
 interface PerTruckSectionProps {
+  /** Per-truck totals (rides and km) for the selected period. */
   trucks: StatsResponse['perTruck']
 }
 
-/** Rides and km per truck as a table and a bar chart of km per plate. */
+/**
+ * Rides and km per truck as a table and a bar chart of km per plate.
+ *
+ * @param props the component props, `trucks`: per-truck totals from the statistics response.
+ * @returns the card; an empty list shows a "No completed rides" row.
+ */
 export function PerTruckSection({ trucks }: PerTruckSectionProps) {
   return (
     <Card>

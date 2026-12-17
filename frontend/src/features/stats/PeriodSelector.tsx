@@ -10,19 +10,29 @@ import { useState } from 'react'
 import { DATE_LOCALE } from '../../lib/dates'
 import type { Period, PeriodKind } from './periods'
 
+// Day format of a Period's `from` and `to`.
 const DATE_FORMAT = 'YYYY-MM-DD'
 
+// Props of PeriodSelector.
 interface PeriodSelectorProps {
+  /** The current period. */
   value: Period
+  /** Called with the new period when a preset is chosen or a valid custom range is entered. */
   onChange: (period: Period) => void
 }
 
-/** Last 7 / 30 days, all time, or a custom range. A custom range applies once both dates are valid. */
+/**
+ * Last 7 / 30 days, all time, or a custom range. A custom range applies once both dates are valid.
+ *
+ * @param props the component props, `value`: the current period; `onChange`: called with the new period.
+ * @returns the toggle buttons, plus two date pickers while the custom range is open.
+ */
 export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
   const [customOpen, setCustomOpen] = useState(value.kind === 'CUSTOM')
   const [from, setFrom] = useState<Dayjs | null>(value.from ? dayjs(value.from) : null)
   const [to, setTo] = useState<Dayjs | null>(value.to ? dayjs(value.to) : null)
 
+  // Reports a custom range only when both dates are valid and ordered; an incomplete or reversed range is held back.
   const applyCustom = (nextFrom: Dayjs | null, nextTo: Dayjs | null) => {
     if (!nextFrom?.isValid() || !nextTo?.isValid() || nextTo.isBefore(nextFrom, 'day')) return
     onChange({ kind: 'CUSTOM', from: nextFrom.format(DATE_FORMAT), to: nextTo.format(DATE_FORMAT) })

@@ -7,7 +7,10 @@ import { addLiveNotification } from './notificationsApi'
 
 /**
  * Keeps a STOMP connection for the signed-in dispatcher and adds live notifications to the cached
- * list. Exposes the latest new one so it can be shown as a toast.
+ * list. Exposes the latest new one so it can be shown as a toast. Nothing is connected for drivers
+ * or when logged out. The connection is closed when the hook unmounts or the session changes.
+ *
+ * @returns `latest`: the newest notification not already in the cache, or null; `dismiss`: clears `latest`.
  */
 export function useNotificationFeed() {
   const queryClient = useQueryClient()
@@ -24,5 +27,10 @@ export function useNotificationFeed() {
     })
   }, [queryClient, token, role, userId])
 
-  return { latest, dismiss: () => setLatest(null) }
+  return {
+    /** The newest live notification not already cached, or null. */
+    latest,
+    /** Clears `latest`, hiding the toast. */
+    dismiss: () => setLatest(null),
+  }
 }

@@ -5,6 +5,7 @@ import type { NotificationResponse } from '../../contracts/api'
 import { topics } from '../../contracts/live'
 import type { StompFactory } from '../live/stompConnection'
 
+// Type guard for the `/topic/notifications` payload (NotificationResponse); `vehicleId` is optional and not checked.
 function isNotification(value: unknown): value is NotificationResponse {
   if (typeof value !== 'object' || value === null) return false
   const n = value as Record<string, unknown>
@@ -21,7 +22,15 @@ function isNotification(value: unknown): value is NotificationResponse {
 
 /**
  * Opens an authenticated STOMP connection for the dispatcher and subscribes only to the
- * notifications topic. Returns a function that closes it.
+ * notifications topic (`/topic/notifications`, dispatchers only). The JWT is sent in the CONNECT
+ * header `Authorization: Bearer <token>`; the client reconnects every 5 s and uses 10 s heartbeats in
+ * both directions. Each frame body is parsed as JSON and passed on if it is a well-formed
+ * notification; malformed frames are ignored.
+ *
+ * @param session authenticated session supplying the token.
+ * @param onNotification called with every live notification received.
+ * @param factory creates the STOMP client; injectable for tests.
+ * @returns a function that deactivates the connection.
  */
 export function startNotificationConnection(
   session: Session,

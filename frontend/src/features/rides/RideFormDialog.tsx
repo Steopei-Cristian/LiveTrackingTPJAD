@@ -21,20 +21,36 @@ import { PlaceField } from './PlaceField'
 /** Fixed so a long route zooms the preview out instead of resizing the dialog. */
 const PREVIEW_HEIGHT = 360
 
+// Props of RideFormDialog.
 interface RideFormDialogProps {
+  /** Whether the dialog is shown. */
   open: boolean
+  /** The ride to edit, or null to create a new one. */
   ride: RideResponse | null
+  /** True while the save request is in flight; disables Save. */
   saving: boolean
+  /** Server error message to show on the preview step, or null. */
   error: string | null
+  /** Called with the origin and destination when Save is clicked on the preview step. */
   onSave: (request: RideRequest) => void
+  /** Called when the dialog is cancelled or dismissed. */
   onClose: () => void
 }
 
+/**
+ * Two-step dialog for creating or editing a ride: first pick the origin and destination, then preview
+ * the driving route (fetched from Mapbox with `fetchRoutePreview`) and save. The form state resets when
+ * the dialog opens for a different ride.
+ *
+ * @param props see the props type above: `open`, `ride`, `saving`, `error`, `onSave`, `onClose`.
+ * @returns the dialog, or null when closed.
+ */
 export function RideFormDialog(props: RideFormDialogProps) {
   if (!props.open) return null
   return <RideForm key={props.ride?.id ?? 'new'} {...props} />
 }
 
+// The form itself, mounted per ride (keyed by ride id, or "new") so its state resets between rides.
 function RideForm({ ride, saving, error, onSave, onClose }: RideFormDialogProps) {
   const [origin, setOrigin] = useState<Place | null>(ride?.origin ?? null)
   const [destination, setDestination] = useState<Place | null>(ride?.destination ?? null)
@@ -78,6 +94,7 @@ function RideForm({ ride, saving, error, onSave, onClose }: RideFormDialogProps)
   )
 }
 
+// Props of RoutePreviewStep.
 interface RoutePreviewStepProps {
   origin: Place
   destination: Place
@@ -87,10 +104,12 @@ interface RoutePreviewStepProps {
   onSave: () => void
 }
 
+// Second step: loads and draws the route preview; Save stays disabled until the preview has loaded.
 function RoutePreviewStep({ origin, destination, serverError, saving, onBack, onSave }: RoutePreviewStepProps) {
   const preview = useQuery({
     queryKey: ['route-preview', origin.lat, origin.lon, destination.lat, destination.lon],
     queryFn: () => fetchRoutePreview(origin, destination),
+    // A failed preview is reported at once and a loaded one never goes stale: the same two points always give the same route.
     retry: false,
     staleTime: Infinity,
   })

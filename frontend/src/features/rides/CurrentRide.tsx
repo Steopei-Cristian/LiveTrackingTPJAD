@@ -15,7 +15,13 @@ import { metresAlongRoute } from '../map/coordinates'
 import { MapCanvas } from '../map/MapCanvas'
 import { useCurrentRide, useStartRide } from './ridesApi'
 
-/** The driver's one job right now: where to go, how far, and the single action that moves it on. */
+/**
+ * The driver's one job right now: where to go, how far, and the single action that moves it on.
+ * Loads the ride with `useCurrentRide` (polled every 5 s). A planned ride shows a Start ride button;
+ * an in-progress ride shows live progress and the live map. Takes no props.
+ *
+ * @returns the ride panel and map, or the loading, error and "No ride assigned" states.
+ */
 export function CurrentRide() {
   const currentRide = useCurrentRide()
   const startRide = useStartRide()
@@ -101,6 +107,7 @@ export function CurrentRide() {
   )
 }
 
+// One stop (start or end) in the route list, with its dot marker.
 function RouteStop({ kind, label, place }: { kind: 'start' | 'end'; label: string; place: string }) {
   return (
     <Box component="li" sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', py: 0.75, position: 'relative' }}>
@@ -129,6 +136,7 @@ function LiveProgress({ ride }: { ride: RideResponse }) {
   const position = ride.vehicleId ? positions.get(ride.vehicleId) : undefined
   const totalKm = ride.distanceM / 1000
   const doneKm = position ? metresAlongRoute(ride.route, position) / 1000 : 0
+  // Time left is the planned duration scaled by the share of the route still ahead; it is an estimate, not a live ETA.
   const minutesLeft = totalKm > 0 ? Math.max(0, Math.round((ride.durationS / 60) * (1 - doneKm / totalKm))) : 0
   return (
     <Box sx={{ pt: 2, borderTop: `1px solid ${color.hairline}` }}>

@@ -8,14 +8,23 @@ import type { NotificationResponse } from '../../contracts/api'
 import { color, motion, radius } from '../../theme/tokens'
 import { timeAgo } from './timeAgo'
 
+// Props of NotificationCard.
 interface Props {
+  /** The notification to render. */
   notification: NotificationResponse
+  /** Called with the notification when the card is clicked. */
   onOpen: (notification: NotificationResponse) => void
   /** Drawn as a floating toast rather than a row in the list. */
   floating?: boolean
 }
 
-/** Phone-style notification card: type icon, bold title, body and relative time. Unread cards are highlighted. */
+/**
+ * Phone-style notification card: type icon, bold title, body and relative time. Unread cards are highlighted.
+ * The relative time is computed once, when the card first renders.
+ *
+ * @param props the component props, `notification`: the notification to render; `onOpen`: called with the notification when the card is clicked; `floating`: true when drawn inside the toast: no unread highlight or dot.
+ * @returns the clickable card.
+ */
 export function NotificationCard({ notification, onOpen, floating = false }: Props) {
   const [now] = useState(() => new Date())
   const started = notification.type === 'RIDE_STARTED'
