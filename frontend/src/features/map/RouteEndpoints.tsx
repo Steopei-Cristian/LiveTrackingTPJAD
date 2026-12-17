@@ -4,6 +4,7 @@ import { Marker } from 'react-map-gl/mapbox'
 import type { LatLon } from '../../contracts/api'
 import { color, shadow } from '../../theme/tokens'
 
+// Circular badge style shared by the start and end markers.
 const badge = (background: string, foreground: string, ring: string) => ({
   display: 'flex',
   padding: 4,
@@ -14,8 +15,19 @@ const badge = (background: string, foreground: string, ring: string) => ({
   boxShadow: shadow.raised,
 })
 
-/** Start and end markers, so a route line reads in one direction. Render inside a react-map-gl Map. */
-export function RouteEndpoints({ start, end }: { start: LatLon; end: LatLon }) {
+/**
+ * Start and end markers, so a route line reads in one direction: a blue ring for the start and a dark
+ * chequered-flag badge for the end. Render inside a react-map-gl `Map`.
+ *
+ * @param props the component props, `start`: where the route begins; `end`: where the route ends.
+ * @returns the two markers.
+ */
+export function RouteEndpoints({ start, end }: {
+  /** Where the route begins. */
+  start: LatLon
+  /** Where the route ends. */
+  end: LatLon
+}) {
   return (
     <>
       <Marker longitude={start.lon} latitude={start.lat} anchor="center">

@@ -19,8 +19,18 @@ interface StatsDashboardProps {
   mine: boolean
 }
 
+// Shown when the backend could not read driven paths and fell back to planned distances.
 const FALLBACK_NOTE = 'Distances are planned distances; the driven paths could not be loaded.'
 
+/**
+ * Statistics page. Dispatchers see the fleet (totals, charts, per-driver and per-truck tables) with a
+ * driver filter; selecting a driver, in the filter or by clicking a row, narrows everything to them.
+ * Drivers (`mine`) see only their own totals and charts. The period defaults to the last 7 days.
+ * Data comes from `useStats`; while a new period loads the previous figures stay on screen, dimmed.
+ *
+ * @param props the component props, `mine`: true for the driver's own dashboard, false for the dispatcher's fleet dashboard.
+ * @returns the page.
+ */
 export function StatsDashboard({ mine }: StatsDashboardProps) {
   const [period, setPeriod] = useState<Period>({ kind: 'LAST_7' })
   const [driver, setDriver] = useState<{ id: string; name: string } | null>(null)

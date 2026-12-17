@@ -4,17 +4,37 @@ import { config } from '../../config'
 import { topics, type PositionMessage } from '../../contracts/live'
 import { isPositionMessage, updatePosition } from './positionStore'
 
+/**
+ * Lifecycle of the live WebSocket: `connecting` before the first CONNECTED frame, `connected` while
+ * subscribed, `reconnecting` after an error or close (the client retries automatically) and
+ * `disconnected` after an explicit stop.
+ */
 export type LiveConnectionState = 'connecting' | 'connected' | 'reconnecting' | 'disconnected'
 
+// The subset of the stompjs Client used here, so tests can inject a fake.
 interface StompClientLike {
   activate(): void
   deactivate(): Promise<void>
   subscribe(destination: string, callback: (message: { body: string }) => void): unknown
 }
 
+/** Builds a STOMP client from a configuration; the default creates a real `@stomp/stompjs` `Client`, tests pass a fake. */
 export type StompFactory = (configuration: StompConfig) => StompClientLike
 
-/** Creates an authenticated connection and subscribes only to the destination for this role. */
+/**
+ * Opens the live-position WebSocket (`config.wsUrl`) and subscribes to one topic for the session's
+ * role: `/topic/positions` (every truck) for a DISPATCHER, `/topic/drivers/{userId}` (own truck)
+ * for a DRIVER. The JWT is sent in the STOMP CONNECT header `Authorization: Bearer <token>`.
+ *
+ * Resilience: the client reconnects every 5 s after a failure and exchanges heartbeats every 10 s
+ * in both directions. Each message body is parsed as JSON and passed to the position store;
+ * malformed bodies are ignored.
+ *
+ * @param session authenticated session supplying the token, role and user id.
+ * @param setState callback that receives each {@link LiveConnectionState} change.
+ * @param factory creates the STOMP client; injectable for tests.
+ * @returns a cleanup function that reports `disconnected` and deactivates the client.
+ */
 export function startLiveConnection(
   session: Session,
   setState: (state: LiveConnectionState) => void,

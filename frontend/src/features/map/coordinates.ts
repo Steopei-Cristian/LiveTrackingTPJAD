@@ -1,10 +1,22 @@
 import type { LatLon, TrackPoint } from '../../contracts/api'
 
-/** Mapbox uses [longitude, latitude]; API contracts keep named {lat, lon} values. */
+/**
+ * Converts a named point to the coordinate order Mapbox expects. Mapbox uses [longitude, latitude];
+ * API contracts keep named {lat, lon} values.
+ *
+ * @param point a point with `lat` and `lon` in degrees.
+ * @returns a `[lon, lat]` tuple.
+ */
 export function toMapCoordinate(point: LatLon): [number, number] {
   return [point.lon, point.lat]
 }
 
+/**
+ * Computes the bounding box of a set of points, used to fit the camera to a route or track.
+ *
+ * @param points the points to enclose.
+ * @returns `[[minLon, minLat], [maxLon, maxLat]]` (south-west and north-east corners), or null when `points` is empty.
+ */
 export function routeBounds(points: LatLon[]): [[number, number], [number, number]] | null {
   if (points.length === 0) return null
   const lons = points.map((point) => point.lon)
@@ -15,12 +27,20 @@ export function routeBounds(points: LatLon[]): [[number, number], [number, numbe
   ]
 }
 
+/**
+ * Converts recorded GPS track points to Mapbox coordinates, preserving order.
+ *
+ * @param points the recorded track points of a ride.
+ * @returns the `[lon, lat]` tuples, one per point.
+ */
 export function trackCoordinates(points: TrackPoint[]): [number, number][] {
   return points.map(toMapCoordinate)
 }
 
+// Mean Earth radius for the haversine distance below.
 const EARTH_RADIUS_M = 6_371_000
 
+// Great-circle (haversine) distance between two points, in metres.
 function metresBetween(a: LatLon, b: LatLon): number {
   const toRad = (deg: number) => (deg * Math.PI) / 180
   const dLat = toRad(b.lat - a.lat)
@@ -32,6 +52,10 @@ function metresBetween(a: LatLon, b: LatLon): number {
 /**
  * How far along a route a position is, in metres: the route length up to the route point nearest
  * the position. Good enough for a progress bar; it does not project onto segments.
+ *
+ * @param route the planned route polyline, in travel order.
+ * @param position the truck's current position.
+ * @returns metres travelled along the route, or 0 when the route has fewer than two points.
  */
 export function metresAlongRoute(route: LatLon[], position: LatLon): number {
   if (route.length < 2) return 0

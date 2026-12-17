@@ -3,11 +3,20 @@ import Typography from '@mui/material/Typography'
 import type { StatsResponse } from '../../contracts/api'
 import { color, radius } from '../../theme/tokens'
 
+// Props of StatsTotals.
 interface StatsTotalsProps {
+  /** The statistics response to summarise. */
   stats: StatsResponse
 }
 
-/** The period's totals as one ruled strip, like the summary row of an atlas legend. */
+/**
+ * The period's totals as one ruled strip, like the summary row of an atlas legend: completed rides,
+ * total km, average km per ride, and the current in-progress and planned counts (these two are "now",
+ * independent of the period).
+ *
+ * @param props the component props, `stats`: the statistics response.
+ * @returns the strip of five cells.
+ */
 export function StatsTotals({ stats }: StatsTotalsProps) {
   const cells = [
     { label: 'Completed rides', value: String(stats.rides.completed) },
