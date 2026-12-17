@@ -8,6 +8,8 @@ public final class InternalPaths {
     public static final String VEHICLES = "/internal/vehicles";
     /** tracking-service: POST orders the given trucks by distance from a point. */
     public static final String VEHICLES_NEAREST = "/internal/vehicles/nearest";
+    /** tracking-service: POST measures the driven length of the given rides from their GPS points. */
+    public static final String RIDES_DRIVEN_DISTANCE = "/internal/rides/driven-distance";
 
     private InternalPaths() {}
 }

@@ -10,6 +10,7 @@ public final class Events {
     public static final String RIDE_COMPLETED = "ride.completed";
     public static final String GPS_POSITION = "gps.position";
     public static final String SIMULATOR_STARTED = "simulator.started";
+    public static final String NOTIFICATION_CREATED = "notification.created";
 
     private Events() {}
 }

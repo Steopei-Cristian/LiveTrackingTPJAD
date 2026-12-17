@@ -93,6 +93,7 @@ public class StompSecurityConfiguration implements WebSocketMessageBrokerConfigu
             boolean driver = authentication.getAuthorities().stream()
                     .anyMatch(authority -> authority.getAuthority().equals("ROLE_DRIVER"));
             if (dispatcher && Topics.POSITIONS.equals(destination)) return;
+            if (dispatcher && Topics.NOTIFICATIONS.equals(destination)) return;
             if (driver) {
                 try {
                     if (Topics.driver(java.util.UUID.fromString(authentication.getName())).equals(destination)) return;

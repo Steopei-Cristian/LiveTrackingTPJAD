@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { saveToken } from '../../auth/session'
 import type { DriverResponse, RideResponse, VehicleResponse } from '../../contracts/api'
@@ -79,11 +80,19 @@ function stubFetch() {
   vi.stubGlobal('fetch', fetchMock)
 }
 
-function renderPage() {
+function LocationProbe() {
+  const location = useLocation()
+  return <div data-testid="location">{location.pathname + location.search}</div>
+}
+
+function renderPage(initialEntry = '/rides') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={client}>
-      <RidesPage />
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <RidesPage />
+        <LocationProbe />
+      </MemoryRouter>
     </QueryClientProvider>,
   )
 }
@@ -297,6 +306,37 @@ describe('RidesPage', () => {
 
     await user.click(screen.getByText('Alba Iulia'))
     expect(screen.getByRole('dialog')).toHaveTextContent('Sibiu → Alba Iulia')
+  })
+
+  it('opens the ride named by the view parameter and removes it on close', async () => {
+    const user = userEvent.setup({ delay: null })
+    const completedRide: RideResponse = {
+      ...plannedRide,
+      id: 'r3',
+      origin: { lat: 45.79, lon: 24.15, label: 'Sibiu' },
+      destination: { lat: 46.07, lon: 23.58, label: 'Alba Iulia' },
+      status: 'COMPLETED',
+      startedAt: '2026-12-13T10:15:00Z',
+      completedAt: '2026-12-13T11:00:00Z',
+    }
+    routes['GET /api/rides'] = () => ({ status: 200, body: [plannedRide, completedRide] })
+    routes['GET /api/tracking/rides/r3/track'] = () => ({ status: 200, body: { rideId: 'r3', points: [] } })
+    renderPage('/rides?view=r3')
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Sibiu → Alba Iulia')).toBeInTheDocument()
+
+    await user.click(within(dialog).getByRole('button', { name: 'Close' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByTestId('location')).toHaveTextContent(/^\/rides$/)
+  })
+
+  it('ignores a view parameter for a ride that is not in the list', async () => {
+    renderPage('/rides?view=unknown')
+
+    await screen.findByText('Depot')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('offers no Edit, Assign or Delete on a ride in progress', async () => {

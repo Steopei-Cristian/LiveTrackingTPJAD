@@ -8,6 +8,8 @@ export const paths = {
   drivers: '/drivers',
   driverRide: '/ride',
   history: '/history',
+  dashboard: '/dashboard',
+  driverDashboard: '/my-dashboard',
 } as const
 
 /** Where a role lands after login, and where it is sent from a route it may not open. */

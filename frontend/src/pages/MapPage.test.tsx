@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { saveToken } from '../auth/session'
 import { fakeToken } from '../test/tokens'
@@ -14,9 +15,21 @@ const ride = {
   status: 'IN_PROGRESS', vehicleId: 'v1', driverId: 'd1', createdAt: '2026-12-13T10:00:00Z', startedAt: '2026-12-13T10:01:00Z', completedAt: null,
 }
 
-function renderPage() {
+function LocationProbe() {
+  const location = useLocation()
+  return <div data-testid="location">{location.pathname + location.search}</div>
+}
+
+function renderPage(initialEntry = '/map') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  render(<QueryClientProvider client={client}><MapPage /></QueryClientProvider>)
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <MapPage />
+        <LocationProbe />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
 }
 
 beforeEach(() => {
@@ -43,5 +56,21 @@ describe('MapPage', () => {
     expect(screen.getByText('Driver: Dana Driver')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Unlock' }))
     expect(screen.queryByRole('button', { name: 'Unlock' })).not.toBeInTheDocument()
+  })
+
+  it('selects and locks the truck named by the vehicle parameter, then removes it', async () => {
+    renderPage('/map?vehicle=v1')
+
+    expect(await screen.findByRole('button', { name: 'Unlock' })).toBeInTheDocument()
+    expect(screen.getByText('Depot → Client')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/map$/))
+  })
+
+  it('ignores a vehicle that is not in the list', async () => {
+    renderPage('/map?vehicle=unknown')
+
+    await screen.findByRole('button', { name: /CJ-01-TRK/ })
+    expect(screen.queryByRole('button', { name: 'Unlock' })).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/map$/))
   })
 })

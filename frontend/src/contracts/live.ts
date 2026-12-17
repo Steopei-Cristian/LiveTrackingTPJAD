@@ -15,6 +15,8 @@ export interface PositionMessage {
 export const topics = {
   /** Every truck. Dispatchers only. */
   positions: '/topic/positions',
+  /** Ride notifications (NotificationResponse). Dispatchers only. */
+  notifications: '/topic/notifications',
   /** One driver's truck while on a ride. Only that driver may subscribe. */
   driver: (driverUserId: string) => `/topic/drivers/${driverUserId}`,
 }
