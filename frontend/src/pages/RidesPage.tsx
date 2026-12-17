@@ -24,9 +24,18 @@ import {
 } from '../features/rides/ridesApi'
 import { useVehicles } from '../features/vehicles/vehiclesApi'
 
+/** Status filter of the list: every ride, or one status. */
 type Filter = 'ALL' | RideStatus
+/** State of the create/edit dialog: closed, or open for a new ride (`null`) or for editing one. */
 type FormState = { open: false } | { open: true; ride: RideResponse | null }
 
+/**
+ * Dispatcher page for rides: a status filter, the rides table, and dialogs to create, edit,
+ * assign, view and delete a ride. A notification can deep-link here with `?view=<rideId>` to open
+ * that ride's detail dialog. API errors are shown inline.
+ *
+ * @returns The page element.
+ */
 export function RidesPage() {
   const [filter, setFilter] = useState<Filter>('ALL')
   const rides = useRides(filter === 'ALL' ? undefined : filter)
@@ -184,6 +193,7 @@ export function RidesPage() {
   )
 }
 
+/** One-line count of rides per status for the page subtitle. */
 function rideSummary(rides: RideResponse[]): string {
   const count = (status: RideStatus) => rides.filter((ride) => ride.status === status).length
   return `${count('PLANNED')} planned · ${count('IN_PROGRESS')} in progress · ${count('COMPLETED')} completed`

@@ -2,6 +2,7 @@ import type {} from '@mui/x-date-pickers/themeAugmentation'
 import { alpha, createTheme, type Shadows } from '@mui/material/styles'
 import { color, fontFamily, motion, radius, shadow } from './tokens'
 
+/** MUI's 25 elevation levels, mapped onto the two shadows of the design system. */
 const shadows = [
   'none',
   shadow.raised,
@@ -10,12 +11,19 @@ const shadows = [
   ...Array(21).fill(shadow.floating),
 ] as Shadows
 
+/** Builds a CSS `transition` value for a comma-separated property list using the base duration and easing. */
 const transition = (props: string) =>
   props
     .split(',')
     .map((prop) => `${prop.trim()} ${motion.base}ms ${motion.ease}`)
     .join(', ')
 
+/**
+ * The single MUI theme of the app: palette, shape, typography scale and per-component overrides,
+ * all built from the tokens in `tokens.ts`. It also defines the global CSS (focus ring, selection
+ * colour, scrollbars), the `lt-rise`, `lt-pop` and `lt-pulse` keyframes, and the
+ * reduced-motion rule that turns animation off for users who ask for it.
+ */
 export const theme = createTheme({
   palette: {
     mode: 'light',

@@ -15,6 +15,7 @@ import { NotificationToast } from './NotificationToast'
 import { useMarkAllRead, useMarkRead, useNotifications } from './notificationsApi'
 import { useNotificationFeed } from './useNotificationFeed'
 
+// Where a notification leads: the map (focused on the truck) for a started ride, the ride's detail dialog otherwise.
 function destinationOf(notification: NotificationResponse): string {
   if (notification.type === 'RIDE_STARTED') {
     return notification.vehicleId
@@ -24,7 +25,13 @@ function destinationOf(notification: NotificationResponse): string {
   return `${paths.rides}?view=${encodeURIComponent(notification.rideId)}`
 }
 
-/** Dispatcher notification bell in the top bar: unread badge, card list, live toast. */
+/**
+ * Dispatcher notification bell in the top bar: unread badge, card list, live toast. It loads the list
+ * with `useNotifications`, listens for live notifications with `useNotificationFeed`, and opening a
+ * notification marks it read and navigates to the map or the ride. Takes no props.
+ *
+ * @returns the bell button, its popover and the toast.
+ */
 export function NotificationBell() {
   const navigate = useNavigate()
   const notifications = useNotifications()

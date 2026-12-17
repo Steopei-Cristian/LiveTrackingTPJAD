@@ -10,3 +10,11 @@ secrets/
 .impeccable/review/
 .impeccable/mocks/
 .impeccable/questions/
+
+# Tooling dependencies
+tools/typedoc/node_modules/
+
+# End-to-end suite
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/

@@ -9,27 +9,45 @@ import TextField from '@mui/material/TextField'
 import { useState } from 'react'
 import type { DriverCreateRequest, DriverResponse, DriverUpdateRequest } from '../../contracts/api'
 
+/** Loose email shape check; the backend validates for real. */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+/** Minimum length of a new driver's password, the same limit the backend enforces. */
 const MIN_PASSWORD = 8
 
+/** Props of {@link DriverFormDialog}. */
 interface DriverFormDialogProps {
+  /** Whether the dialog is shown. */
   open: boolean
   /** null to add a driver (with a login), a driver to edit its details only. */
   driver: DriverResponse | null
+  /** True while the save request runs; disables the Save button. */
   saving: boolean
+  /** Message of a failed save, shown above the fields; null for none. */
   error: string | null
+  /** Called with the trimmed form values when a new driver is saved. */
   onCreate: (request: DriverCreateRequest) => void
+  /** Called with the trimmed details when an existing driver is saved. */
   onUpdate: (request: DriverUpdateRequest) => void
+  /** Called on Cancel, Escape or a click on the backdrop. */
   onClose: () => void
 }
 
+/**
+ * Dialog to add a driver (email, password and details) or edit one (details only). The form is
+ * remounted each time it opens so it starts from the selected driver. Fields are validated on Save.
+ *
+ * @param props - See `DriverFormDialogProps`.
+ * @returns The dialog, or nothing while closed.
+ */
 export function DriverFormDialog(props: DriverFormDialogProps) {
   if (!props.open) return null
   return <DriverForm key={props.driver?.id ?? 'new'} {...props} />
 }
 
+/** Names of the form fields. */
 type Field = 'email' | 'password' | 'name' | 'phone' | 'licenceNo'
 
+/** The form body; mounted only while the dialog is open so its state resets on each open. */
 function DriverForm({ driver, saving, error, onCreate, onUpdate, onClose }: DriverFormDialogProps) {
   const isNew = driver === null
   const [values, setValues] = useState<Record<Field, string>>({

@@ -13,15 +13,32 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * Service-to-service endpoints on {@link InternalPaths#USERS}. Called by fleet-service over HTTP to create a login for a
+ * new driver and to remove it again. There is no authentication here; the gateway never routes {@code /internal/**}.
+ */
 @RestController
 public class InternalUserController {
 
+    /** Performs the account changes. */
     private final UserService userService;
 
+    /**
+     * Creates the controller; Spring calls it.
+     *
+     * @param userService performs the account changes
+     */
     public InternalUserController(UserService userService) {
         this.userService = userService;
     }
 
+    /**
+     * Creates a login. Answers 201 with the new id.
+     *
+     * @param request the e-mail (valid address), password (not blank) and role (not null) of the account
+     * @return the id of the new account
+     * @throws EmailTakenException if the e-mail is already used (mapped to 409)
+     */
     @PostMapping(InternalPaths.USERS)
     @ResponseStatus(HttpStatus.CREATED)
     public CreateUserResponse create(@Valid @RequestBody CreateUserRequest request) {
@@ -29,6 +46,11 @@ public class InternalUserController {
         return new CreateUserResponse(userId);
     }
 
+    /**
+     * Deletes a login. Answers 204 even when the id is unknown.
+     *
+     * @param id the account id from the URL path
+     */
     @DeleteMapping(InternalPaths.USERS + "/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID id) {

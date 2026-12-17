@@ -13,6 +13,13 @@ import { FleetSymbol } from '../../components/FleetSymbol'
 import { motion, shadow } from '../../theme/tokens'
 import { login } from './authApi'
 
+/**
+ * Email and password form for the login page. It validates that both fields are filled, calls
+ * {@link login}, then navigates to the role's home page. A failed login shows the backend's message
+ * (for example for wrong credentials) and any other failure shows a generic one.
+ *
+ * @returns The login screen.
+ */
 export function LoginForm() {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')

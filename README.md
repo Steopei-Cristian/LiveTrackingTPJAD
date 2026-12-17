@@ -13,10 +13,17 @@ used by the map and by fleet-service to fetch road routes when a ride is created
 
 ```bash
 cp .env.example .env        # then put your Mapbox public token in MAPBOX_TOKEN
-docker compose up --build -d --wait
+./scripts/start.sh
 ```
 
-`--wait` returns once every service reports healthy.
+`scripts/start.sh` starts Colima if it is installed but stopped, checks `.env`, then runs
+`docker compose up --build -d --wait`, which returns once every service reports healthy. Pass
+`--no-build` to reuse the images already built. Stop with `docker compose down`.
+
+To run every test suite (Maven, Vitest, Playwright end to end): `./scripts/test-all.sh` (`--skip-e2e`
+leaves out the browser tests; install them once with `npm --prefix e2e ci` and
+`npx --prefix e2e playwright install chromium`). To regenerate the API reference in `docs/api`:
+`./scripts/build-docs.sh`.
 
 | What | Where |
 |---|---|

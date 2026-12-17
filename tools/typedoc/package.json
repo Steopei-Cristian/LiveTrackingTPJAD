@@ -1,0 +1,7 @@
+{
+  "name": "livetracking-typedoc",
+  "private": true,
+  "description": "TypeDoc runner for the frontend. TypeDoc does not support TypeScript 7 yet, so it carries its own TypeScript 6.",
+  "scripts": { "docs": "typedoc --options ../../frontend/typedoc.json" },
+  "devDependencies": { "typedoc": "0.28.20", "typescript": "~6.0.2" }
+}

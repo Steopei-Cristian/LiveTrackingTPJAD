@@ -3,7 +3,13 @@ import type { ReactNode } from 'react'
 import { color, radius } from '../theme/tokens'
 import { FleetSymbol } from './FleetSymbol'
 
-/** A white sheet on a hairline that holds a table; scrolls sideways on narrow screens. */
+/**
+ * A white sheet on a hairline that holds a table; scrolls sideways on narrow screens.
+ *
+ * @param props - Component props.
+ * @param props.children - The `<table>` to frame.
+ * @returns The sheet element.
+ */
 export function TableSheet({ children }: { children: ReactNode }) {
   return (
     <Box
@@ -23,7 +29,14 @@ export function TableSheet({ children }: { children: ReactNode }) {
   )
 }
 
-/** Free/busy cell: the legend symbol next to the words, so state never relies on colour alone. */
+/**
+ * Free/busy cell: the legend symbol next to the words, so state never relies on colour alone.
+ *
+ * @param props - Component props.
+ * @param props.free - True for the free symbol, false for the busy one.
+ * @param props.children - The words shown next to the symbol.
+ * @returns The cell content.
+ */
 export function AvailabilityCell({ free, children }: { free: boolean; children: ReactNode }) {
   return (
     <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, color: free ? color.blue700 : color.inkSecondary, fontWeight: 600 }}>
@@ -33,7 +46,15 @@ export function AvailabilityCell({ free, children }: { free: boolean; children: 
   )
 }
 
-/** An empty table body: what is missing, and how to fill it. */
+/**
+ * An empty table body: what is missing, and how to fill it.
+ *
+ * @param props - Component props.
+ * @param props.colSpan - Number of table columns the message spans.
+ * @param props.title - What is missing.
+ * @param props.hint - How to add the first item.
+ * @returns A table row with the message.
+ */
 export function EmptyRow({ colSpan, title, hint }: { colSpan: number; title: string; hint: string }) {
   return (
     <tr>

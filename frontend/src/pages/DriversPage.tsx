@@ -17,8 +17,16 @@ import {
   useUpdateDriver,
 } from '../features/drivers/driversApi'
 
+/** State of the add/edit dialog: closed, or open for a new driver (`null`) or for editing one. */
 type FormState = { open: false } | { open: true; driver: DriverResponse | null }
 
+/**
+ * Dispatcher page that lists drivers and lets the dispatcher add, edit and delete them. Mutations
+ * refresh the list through the invalidating hooks in `driversApi`; deleting asks for confirmation
+ * and removes the driver's login as well. Errors from the API are shown inline.
+ *
+ * @returns The page element.
+ */
 export function DriversPage() {
   const drivers = useDrivers()
   const createDriver = useCreateDriver()

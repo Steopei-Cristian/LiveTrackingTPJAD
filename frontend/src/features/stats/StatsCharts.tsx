@@ -9,11 +9,19 @@ import { formatDay } from '../../lib/dates'
 import { chartColors } from '../../theme/tokens'
 import { chartSx } from './chartStyle'
 
+// Props of StatsCharts.
 interface StatsChartsProps {
+  /** One entry per day of the period, with completed rides and km. */
   perDay: StatsResponse['perDay']
 }
 
-/** Completed rides per day as bars and km per day as a line. */
+/**
+ * Completed rides per day as bars and km per day as a line. A chart with no data shows an
+ * "empty period" overlay.
+ *
+ * @param props the component props, `perDay`: daily totals from the statistics response.
+ * @returns the two chart cards.
+ */
 export function StatsCharts({ perDay }: StatsChartsProps) {
   const days = perDay.map((day) => formatDay(day.date))
   // With an all-zero period the axes would collapse to a single 0.00… tick; keep a readable 0–1 range.
@@ -60,7 +68,7 @@ export function StatsCharts({ perDay }: StatsChartsProps) {
   )
 }
 
-/** Said over the flat axes, so an empty period reads as "nothing yet" rather than a broken chart. */
+// Said over the flat axes, so an empty period reads as "nothing yet" rather than a broken chart.
 function EmptyChart() {
   return (
     <Box

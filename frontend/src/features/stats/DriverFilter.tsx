@@ -2,14 +2,24 @@ import MenuItem from '@mui/material/MenuItem'
 import TextField from '@mui/material/TextField'
 import { useDrivers } from '../drivers/driversApi'
 
+// Select value that stands for "no driver filter".
 const ALL = ''
 
+// Props of DriverFilter.
 interface DriverFilterProps {
+  /** The selected driver, or null for the whole fleet. */
   value: { id: string; name: string } | null
+  /** Called with the chosen driver, or null when "All drivers" is chosen. */
   onChange: (driver: { id: string; name: string } | null) => void
 }
 
-/** Fleet-wide or one driver. Picking another driver switches straight to them. */
+/**
+ * Fleet-wide or one driver. Picking another driver switches straight to them. The options come from
+ * `useDrivers` (`GET /api/drivers`).
+ *
+ * @param props the component props, `value`: the selected driver, or null for all drivers; `onChange`: called with the chosen driver or null.
+ * @returns the select field.
+ */
 export function DriverFilter({ value, onChange }: DriverFilterProps) {
   const drivers = useDrivers()
   const options = drivers.data ?? []

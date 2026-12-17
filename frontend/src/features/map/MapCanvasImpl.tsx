@@ -11,8 +11,25 @@ import { RouteEndpoints } from './RouteEndpoints'
 import { routeBounds, toMapCoordinate } from './coordinates'
 import 'mapbox-gl/dist/mapbox-gl.css'
 
+// Pixel padding around the line when fitting the camera to it.
 const FIT_PADDING = 56
 
+/**
+ * Mapbox GL implementation behind `MapCanvas` (loaded lazily, default export).
+ *
+ * What is drawn: the line (the planned route in blue, or, when a driven track with two or more
+ * points is given, the track in green, both over a white casing); a start and an end marker at the
+ * first and last points of that line; and one marker per truck, the selected one emphasised.
+ *
+ * Camera: on first render and whenever the line changes, the map fits the line's bounds (padding 56 px,
+ * max zoom 14, no animation) unless the camera is locked. While `cameraLocked` is true it flies to the
+ * selected truck (500 ms) on each position change; dragging the map calls `onDragStart` so the owner
+ * can release the lock. Unlocking leaves the view where it is. With no line, the map centres on the
+ * first point or on Cluj-Napoca.
+ *
+ * @param props see `MapCanvasProps`.
+ * @returns the map container.
+ */
 export default function MapCanvasImpl({
   trucks = [],
   route = [],
@@ -27,6 +44,7 @@ export default function MapCanvasImpl({
   const selectedTruck = trucks.find((truck) => truck.id === selectedVehicleId)
   const selectedLat = selectedTruck?.position.lat
   const selectedLon = selectedTruck?.position.lon
+  // A recorded track, when present, replaces the planned route.
   const allLinePoints = track.length > 1 ? track : route
   const bounds = useMemo(() => routeBounds(allLinePoints), [allLinePoints])
   const lineData = useMemo(() => {
@@ -102,6 +120,7 @@ export default function MapCanvasImpl({
   )
 }
 
+// One clickable truck pill on the map; the label expands on hover, focus or selection.
 function TruckMarker({ truck, selected, onSelect }: { truck: MapTruck; selected: boolean; onSelect?: (vehicleId: string) => void }) {
   const stale = truck.stale ?? false
   const state = fleetStateOf(truck.free, stale)

@@ -12,11 +12,20 @@ import { useLivePositions } from './useLivePositions'
 /**
  * Map of one ride: its route with start and end marked and, while it is in progress, its truck
  * moving live. The camera follows the truck until the driver drags the map or presses Stop following.
+ * While the live connection is not `connected` a "reconnecting" badge is shown. Before the first live
+ * position arrives the truck is drawn at the route start, flagged stale.
+ *
+ * @param props the component props, `ride`: the ride to display; its `route`, `status` and `vehicleId` drive the map.
+ * @returns the map with its overlay controls.
  */
-export function RideLiveMap({ ride }: { ride: RideResponse }) {
+export function RideLiveMap({ ride }: {
+  /** The ride to display. */
+  ride: RideResponse
+}) {
   const liveState = useLiveConnection()
   const positions = useLivePositions()
   const [cameraLocked, setCameraLocked] = useState(true)
+  // Prefer the live position; before the first message arrives the truck sits at the route start.
   const current = ride.vehicleId ? positions.get(ride.vehicleId) : undefined
   const markerPoint = current ?? ride.route[0]
   const inProgress = ride.status === 'IN_PROGRESS'

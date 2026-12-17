@@ -10,14 +10,23 @@ import type { RideResponse } from '../../contracts/api'
 import { DrivenPathKey } from '../../components/DrivenPathKey'
 import { RideTrackView } from '../history/RideTrackView'
 
+// Props of RideViewDialog.
 interface RideViewDialogProps {
+  /** The completed ride to show; the dialog renders nothing while null. */
   ride: RideResponse | null
   /** Truck and driver, shown under the title. */
   details?: string
+  /** Called when the dialog is closed. */
   onClose: () => void
 }
 
-/** A completed ride as the driver sees it in History: planned route and driven path. */
+/**
+ * Dialog showing a completed ride's planned route and the path that was driven (via `RideTrackView`),
+ * with its completion date, distance and optional details.
+ *
+ * @param props the component props, `ride`: the completed ride, or null to render nothing; `details`: optional extra text such as the truck and driver; `onClose`: called when the dialog is closed.
+ * @returns the dialog, or null when there is no ride.
+ */
 export function RideViewDialog({ ride, details, onClose }: RideViewDialogProps) {
   if (!ride) return null
   return (

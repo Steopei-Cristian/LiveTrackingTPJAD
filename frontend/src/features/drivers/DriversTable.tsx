@@ -7,12 +7,23 @@ import TableRow from '@mui/material/TableRow'
 import { AvailabilityCell, EmptyRow } from '../../components/TableSheet'
 import type { DriverResponse } from '../../contracts/api'
 
+/** Props of {@link DriversTable}. */
 interface DriversTableProps {
+  /** Drivers to list, one row each. */
   drivers: DriverResponse[]
+  /** Called with the driver whose Edit button was pressed. */
   onEdit: (driver: DriverResponse) => void
+  /** Called with the driver whose Delete button was pressed. */
   onDelete: (driver: DriverResponse) => void
 }
 
+/**
+ * Table of drivers with their phone, licence, availability and Edit/Delete actions; shows a hint
+ * row when the list is empty.
+ *
+ * @param props - See `DriversTableProps`.
+ * @returns The table element.
+ */
 export function DriversTable({ drivers, onEdit, onDelete }: DriversTableProps) {
   return (
     <Table size="small">
